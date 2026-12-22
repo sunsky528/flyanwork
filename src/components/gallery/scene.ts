@@ -838,7 +838,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
         ctx.fillText(item.meta, pad, y, cw - pad * 2)
       }
     }, maxAniso)
-    return keep(new THREE.MeshBasicMaterial({ map }))
+    return keep(new THREE.MeshBasicMaterial({ map, transparent: true }))
   }
 
   await yieldToMain()
@@ -1199,6 +1199,18 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     }
   }
 
+  /** 走近一件展品时，其他展签淡出，免得垫在左下角的标题后面 */
+  function stepLabels(dt: number) {
+    const k = reducedMotion ? 1 : 1 - Math.exp(-dt / 0.2)
+    assets.forEach(({ label }, i) => {
+      const goal = !focused || focused.userData.index === i ? 1 : 0
+      if (label.opacity === goal) return
+      label.opacity += (goal - label.opacity) * k
+      if (Math.abs(goal - label.opacity) < 0.01) label.opacity = goal
+      needsRender = true
+    })
+  }
+
   function glide(to: Pose, duration: number, ease: (t: number, key: keyof Pose) => number) {
     transition = { start: performance.now(), from: { ...pose }, to, duration: reducedMotion ? 0 : duration, ease }
     needsRender = true
@@ -1308,6 +1320,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
       }
     }
     if (hoverT.size) stepHover(dt)
+    stepLabels(dt)
     if (needsRender) {
       paint()
       needsRender = false

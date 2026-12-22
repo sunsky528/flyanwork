@@ -5,6 +5,7 @@ import { BackLink } from '@/components/NavOrigin'
 import { notFound } from 'next/navigation'
 import { ArrowUpRight } from '@/components/Icons'
 import { PageFont } from '@/components/PageFont'
+import { Phrase } from '@/components/Phrase'
 import { RichTextBlock } from '@/components/RichText'
 import { SectionHeading } from '@/components/SectionHeading'
 import { WeidianCard } from '@/components/WeidianCard'
@@ -71,7 +72,7 @@ export default async function ProductPage({ params }: Props) {
                   Product · No. {String(index + 1).padStart(2, '0')}
                 </p>
                 <h1 className="mt-2 text-title" style={{ ['--i' as string]: 1 }}>
-                  {product.title}
+                  <Phrase text={product.title} />
                 </h1>
                 {product.price ? (
                   <p className="price price-lg mt-5" style={{ ['--i' as string]: 2 }}>

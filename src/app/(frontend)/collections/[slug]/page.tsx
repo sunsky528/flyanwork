@@ -70,7 +70,7 @@ export default async function CaseSetPage({ params }: Props) {
         </header>
 
         <figure className="container-page mt-10 md:mt-16">
-          <div data-art-target className="relative aspect-[4/3] overflow-hidden rounded-[6px] bg-paper-deep md:aspect-[21/9]">
+          <div data-art-target className="relative aspect-[4/3] overflow-hidden rounded-[6px] bg-paper-deep md:aspect-[2/1]">
             <CmsImage media={caseSetCover(set)} sizes="(min-width: 1312px) 1216px, 100vw" priority />
           </div>
         </figure>
@@ -91,22 +91,24 @@ export default async function CaseSetPage({ params }: Props) {
 
         <section className="container-page mt-24 md:mt-32">
           <SectionHeading eyebrow={`Cases · ${String(works.length).padStart(2, '0')}`} title="收录的案例" />
-          <ol className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-8 md:gap-y-16">
+          <ol className={`grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-8 md:gap-y-16 ${works.length === 2 ? '' : 'md:grid-cols-3'}`}>
             {works.map((w, i) => (
               <li key={w.id}>
-                <WorkCard work={w} index={i} sizes="(min-width: 768px) 30vw, 50vw" />
+                <WorkCard work={w} index={i} sizes={works.length === 2 ? '50vw' : '(min-width: 768px) 30vw, 50vw'} />
               </li>
             ))}
           </ol>
         </section>
 
         {others.length ? (
-          <section className="container-page mt-24 border-t border-line pt-16 md:mt-36">
-            <SectionHeading eyebrow="More collections" title="其他案例集" />
-            <div className="grid gap-12 md:grid-cols-3 md:gap-8">
-              {others.slice(0, 3).map((s) => (
-                <CaseSetCard key={s.id} set={s} sizes="(min-width: 768px) 30vw, 100vw" />
-              ))}
+          <section className="container-page mt-24 md:mt-36">
+            <div className="border-t border-line pt-16">
+              <SectionHeading eyebrow="More collections" title="其他案例集" href="/works/list" linkLabel="全部案例" />
+              <div className={`grid gap-12 md:gap-8 ${others.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
+                {others.slice(0, 3).map((s) => (
+                  <CaseSetCard key={s.id} set={s} sizes={others.length === 2 ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 30vw, 100vw'} />
+                ))}
+              </div>
             </div>
           </section>
         ) : null}

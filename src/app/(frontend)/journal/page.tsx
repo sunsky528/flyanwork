@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { CmsImage } from '@/components/CmsImage'
 import { PageFont } from '@/components/PageFont'
-import { Phrase } from '@/components/Phrase'
+import { Phrase, Words } from '@/components/Phrase'
 import { PageIntro } from '@/components/SectionHeading'
 import { asMedia, formatDate, getPosts } from '@/lib/payload'
 
@@ -62,7 +62,7 @@ export default async function JournalPage() {
                     </time>
                     <div className="max-sm:row-start-2">
                       <h3 className="font-serif text-xl leading-snug transition-colors group-hover:text-clay-deep md:text-2xl">
-                        {p.title}
+                        <Words text={p.title} />
                       </h3>
                       {p.excerpt ? (
                         <p className="mt-2 line-clamp-2 text-[0.9375rem] leading-7 text-muted">{p.excerpt}</p>

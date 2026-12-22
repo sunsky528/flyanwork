@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { CmsImage } from '@/components/CmsImage'
 import { PageFont } from '@/components/PageFont'
 import { Phrase } from '@/components/Phrase'
+import { PrevNext, neighbours } from '@/components/PrevNext'
 import { RichTextBlock } from '@/components/RichText'
 import { WorkCard } from '@/components/WorkCard'
 import type { Work } from '@/payload-types'
@@ -38,8 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PostPage({ params }: Props) {
   const { slug } = await params
-  const post = await getPostBySlug(decodeURIComponent(slug))
+  const [post, all] = await Promise.all([getPostBySlug(decodeURIComponent(slug)), getPosts()])
   if (!post) notFound()
+  const { prev, next } = neighbours(all, post)
 
   const cover = asMedia(post.coverImage)
   // 已删除或已下架的案例不展示（关联可能是 null、id 或草稿状态）
@@ -47,7 +49,7 @@ export default async function PostPage({ params }: Props) {
     (w): w is Work => typeof w === 'object' && w !== null && w.visible !== false,
   )
 
-  const serifText = [post.title, '相关案例', ...related.map((w) => w.title), richTextSerifText(post.content)].join('')
+  const serifText = [post.title, prev?.title, next?.title, '相关案例', ...related.map((w) => w.title), richTextSerifText(post.content)].join('')
   return (
     <PageFont text={serifText}>
     <article className="pt-10 md:pt-16">
@@ -85,16 +87,24 @@ export default async function PostPage({ params }: Props) {
       </div>
 
       {related.length ? (
-        <section className="container-page mt-24 border-t border-line pt-14 md:mt-32">
-          <p className="eyebrow">Works in this story</p>
-          <h2 className="mt-2 text-2xl md:text-3xl">相关案例</h2>
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-8">
-            {related.map((w, i) => (
-              <WorkCard key={w.id} work={w} index={i} sizes="(min-width: 768px) 22vw, 50vw" />
-            ))}
+        <section className="container-page mt-24 md:mt-32">
+          <div className="mx-auto max-w-5xl border-t border-line pt-14">
+            <p className="eyebrow">Works in this story</p>
+            <h2 className="mt-2 text-2xl md:text-3xl">相关案例</h2>
+            <div className={`mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-8 ${related.length === 2 ? '' : 'md:grid-cols-3'}`}>
+              {related.map((w, i) => (
+                <WorkCard key={w.id} work={w} index={i} sizes="(min-width: 1024px) 500px, 50vw" />
+              ))}
+            </div>
           </div>
         </section>
       ) : null}
+
+      <div className="container-page">
+        <div className="mx-auto max-w-5xl">
+          <PrevNext base="/journal" prev={prev} next={next} label="其他文章" />
+        </div>
+      </div>
     </article>
     </PageFont>
   )

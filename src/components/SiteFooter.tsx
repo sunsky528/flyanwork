@@ -64,12 +64,14 @@ export function SiteFooter({ settings }: { settings: SiteSetting }) {
           </ul>
         </div>
       </div>
-      <div className="container-page flex flex-col gap-2 border-t border-line py-6 text-xs tracking-wider text-muted sm:flex-row sm:justify-between">
+      <div className="container-page">
+        <div className="flex flex-col gap-2 border-t border-line py-6 text-xs tracking-wider text-muted sm:flex-row sm:justify-between">
         <span>
           © {year} {settings.brandName}
           {settings.brandNameEn ? ` · ${settings.brandNameEn}` : ''}
         </span>
         <span>文创 IP · 商务礼品 · 高校文创 · 节庆礼盒</span>
+        </div>
       </div>
     </footer>
   )

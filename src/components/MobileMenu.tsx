@@ -8,7 +8,7 @@ import { Close, Menu } from './Icons'
 import { isActive, navItems } from './nav'
 
 /** 移动端：全屏菜单，大字号导航，而不是缩小的桌面导航条 */
-export function MobileMenu({ brandName }: { brandName: string }) {
+export function MobileMenu({ brand }: { brand: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const pathname = usePathname()
@@ -46,7 +46,7 @@ export function MobileMenu({ brandName }: { brandName: string }) {
         }`}
       >
         <div className="container-page flex h-16 items-center justify-between">
-          <span className="font-serif text-lg tracking-[0.2em]">{brandName}</span>
+          <span className="flex items-center gap-3">{brand}</span>
           <button
             type="button"
             className="-mr-2 grid size-11 place-items-center"

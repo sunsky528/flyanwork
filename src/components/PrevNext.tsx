@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight } from './Icons'
+import { Words } from './Phrase'
 
 type Item = { slug?: string | null; title: string } | null
 
@@ -7,31 +8,31 @@ type Item = { slug?: string | null; title: string } | null
 export function PrevNext({ base, prev, next, label }: { base: string; prev: Item; next: Item; label: string }) {
   if (!prev && !next) return null
   return (
-    <nav className="mt-24 grid grid-cols-2 border-t border-line md:mt-36" aria-label={label}>
-      <div className="border-r border-line py-8 pr-4">
-        {prev ? (
+    <nav className={`mt-24 grid border-t border-line md:mt-36 ${prev && next ? 'grid-cols-2' : ''}`} aria-label={label}>
+      {prev ? (
+        <div className={`py-8 pr-4 ${next ? 'border-r border-line' : ''}`}>
           <Link href={`${base}/${prev.slug}`} className="group block">
             <span className="flex items-center gap-2 text-xs tracking-[0.15em] text-muted">
               <ArrowLeft width={14} height={14} /> 上一个
             </span>
             <span className="mt-2 block font-serif text-lg transition-colors group-hover:text-clay-deep md:text-2xl">
-              {prev.title}
+              <Words text={prev.title} />
             </span>
           </Link>
-        ) : null}
-      </div>
-      <div className="py-8 pl-4 text-right">
-        {next ? (
+        </div>
+      ) : null}
+      {next ? (
+        <div className="py-8 pl-4 text-right">
           <Link href={`${base}/${next.slug}`} className="group block">
             <span className="flex items-center justify-end gap-2 text-xs tracking-[0.15em] text-muted">
               下一个 <ArrowRight width={14} height={14} />
             </span>
             <span className="mt-2 block font-serif text-lg transition-colors group-hover:text-clay-deep md:text-2xl">
-              {next.title}
+              <Words text={next.title} />
             </span>
           </Link>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </nav>
   )
 }

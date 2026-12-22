@@ -478,7 +478,8 @@ body:has([data-gallery-home]) .site-header {
 .gallery-ui {
   /* 以 1440×900 为基准等比缩放 */
   --u: min(100vw / 1440, 100dvh / 900);
-  --pad: max(20px, 48 * var(--u));
+  /* 与 .container-page 同一条边线，页眉的标志、导航和展厅文字左右对齐 */
+  --pad: max(20px, 48 * var(--u), (100vw - 82rem) / 2 + clamp(1.25rem, 4vw, 3rem));
   color: var(--color-ink);
 }
 /* 底部一层柔和的“空气”，保证文字在任何画面上都清晰 */
@@ -490,6 +491,8 @@ body:has([data-gallery-home]) .site-header {
     radial-gradient(130% 100% at 50% 42%, transparent 58%, rgb(60 48 36 / 0.16)),
     radial-gradient(62% 125% at 0% 100%, rgb(239 235 229 / 0.96), rgb(239 235 229 / 0.75) 42%, rgb(239 235 229 / 0) 78%),
     linear-gradient(to top, rgb(239 235 229 / 0.94), rgb(239 235 229 / 0.55) 24%, rgb(239 235 229 / 0) 46%),
+    /* 左上角加厚一些：内墙标语正好从品牌名后面经过 */
+    radial-gradient(520px 170px at max(230px, (100vw - 82rem) / 2 + 170px) 0, rgb(239 235 229 / 0.96) 45%, rgb(239 235 229 / 0)),
     /* 顶部一层淡雾：让品牌名和导航不被墙上的标语、灯轨干扰 */
     linear-gradient(to bottom, rgb(239 235 229 / 0.82), rgb(239 235 229 / 0.4) 70px, rgb(239 235 229 / 0) 130px);
 }

@@ -31,11 +31,13 @@ export default async function WorksListPage() {
       </PageIntro>
       {sets.length ? (
         <section className="mb-16 md:mb-28" aria-labelledby="sets-heading">
-          <div className="container-page flex items-baseline justify-between border-t border-line pt-6">
-            <h2 id="sets-heading" className="font-serif text-xl md:text-2xl">
-              案例集
-            </h2>
-            <span className="font-latin-only text-sm text-muted">Collections · {String(sets.length).padStart(2, '0')}</span>
+          <div className="container-page">
+            <div className="flex items-baseline justify-between border-t border-line pt-6">
+              <h2 id="sets-heading" className="font-serif text-xl md:text-2xl">
+                案例集
+              </h2>
+              <span className="font-latin-only text-sm text-muted">Collections · {String(sets.length).padStart(2, '0')}</span>
+            </div>
           </div>
           {/* 手机上横向滑动，桌面三列 */}
           <div className="container-page mt-8 max-md:px-0">

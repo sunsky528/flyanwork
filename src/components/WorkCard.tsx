@@ -3,6 +3,7 @@ import type { Work } from '@/payload-types'
 import { categoryLabel } from '@/lib/categories'
 import { mediaList } from '@/lib/payload'
 import { CmsImage } from './CmsImage'
+import { Words } from './Phrase'
 
 /** 在案例展厅里走到这件案例面前（案例详情页的「在展厅中查看」） */
 export const workGalleryHref = (slug?: string | null) => (slug ? `/works?case=${encodeURIComponent(slug)}` : '/works')
@@ -49,7 +50,7 @@ export function WorkCard({
         {work.client ? <span className="truncate">{work.client}</span> : null}
       </p>
       <Heading className="mt-2 line-clamp-2 font-serif text-[1.0625rem] leading-snug md:line-clamp-1 md:text-xl">
-        {work.title}
+        <Words text={work.title} />
       </Heading>
       {work.tagline ? (
         <p className="mt-2 line-clamp-2 min-h-[3.25em] text-sm leading-[1.625] text-muted max-md:hidden">{work.tagline}</p>

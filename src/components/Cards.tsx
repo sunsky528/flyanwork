@@ -3,6 +3,7 @@ import type { CaseSet, Material, Product } from '@/payload-types'
 import { materialKindLabel } from '@/lib/categories'
 import { caseSetCover, mediaList, publishedWorks } from '@/lib/payload'
 import { CmsImage } from './CmsImage'
+import { Words } from './Phrase'
 
 type Heading = 'h2' | 'h3'
 
@@ -34,7 +35,7 @@ export function ProductCard({
         ) : null}
       </div>
       <div className="mt-4 flex flex-col gap-1 md:mt-5 md:flex-row md:items-baseline md:justify-between md:gap-4">
-        <H className="font-serif max-md:line-clamp-2 md:truncate text-[1.0625rem] leading-snug md:text-xl">{product.title}</H>
+        <H className="font-serif max-md:line-clamp-2 md:truncate text-[1.0625rem] leading-snug md:text-xl"><Words text={product.title} /></H>
         {product.price ? <span className="price shrink-0">{product.price}</span> : null}
       </div>
       {product.tagline ? (
@@ -71,7 +72,7 @@ export function MaterialCard({
         </div>
         {kind ? <span className="tag absolute left-3 top-3 md:left-4 md:top-4">{kind}</span> : null}
       </div>
-      <H className="mt-4 font-serif max-md:line-clamp-2 md:truncate text-[1.0625rem] leading-snug md:mt-5 md:text-xl">{material.title}</H>
+      <H className="mt-4 font-serif max-md:line-clamp-2 md:truncate text-[1.0625rem] leading-snug md:mt-5 md:text-xl"><Words text={material.title} /></H>
       <p className="mt-2 truncate text-xs tracking-wider text-muted md:text-[0.8125rem]">
         {material.applications?.length ? `可用于 ${material.applications.slice(0, 4).join(' · ')}` : '\u00a0'}
       </p>
@@ -104,7 +105,7 @@ export function CaseSetCard({
         </div>
       </div>
       <p className="mt-5 text-xs tracking-[0.24em] text-clay-deep">案例集 · COLLECTION</p>
-      <H className="mt-1.5 font-serif text-lg leading-snug md:text-[1.375rem]">{set.title}</H>
+      <H className="mt-1.5 font-serif text-lg leading-snug md:text-[1.375rem]"><Words text={set.title} /></H>
       {set.tagline ? <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{set.tagline}</p> : null}
     </Link>
   )

@@ -99,7 +99,7 @@ export default async function AboutPage() {
             <div className={storyImage ? 'md:col-span-6 md:col-start-7' : 'md:col-span-8 md:col-start-3'}>
               <p className="eyebrow" data-reveal>Our Story</p>
               <h2 className="mt-3 text-title" data-reveal>
-                {settings.storyTitle}
+                <Phrase text={settings.storyTitle} />
               </h2>
               <div className="mt-8 space-y-5 text-[1.0625rem] leading-[2] text-ink-soft">
                 {storyParas.map((p, i) => (

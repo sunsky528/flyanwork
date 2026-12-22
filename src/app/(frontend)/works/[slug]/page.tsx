@@ -6,6 +6,7 @@ import { ConsultCard } from '@/components/ConsultCard'
 import { ArrowRight } from '@/components/Icons'
 import { CmsImage } from '@/components/CmsImage'
 import { PageFont } from '@/components/PageFont'
+import { Phrase } from '@/components/Phrase'
 import { RichTextBlock } from '@/components/RichText'
 import { neighbours } from '@/components/PrevNext'
 import { SectionHeading } from '@/components/SectionHeading'
@@ -83,7 +84,7 @@ export default async function WorkPage({ params }: Props) {
                 {work.category ? ` · ${categoryLabel(work.category)}` : ''}
               </p>
               <h1 className="mt-2 text-title" style={{ ['--i' as string]: 1 }}>
-                {work.title}
+                <Phrase text={work.title} />
               </h1>
               {work.tagline ? (
                 <p className="mt-4 text-[1.0625rem] leading-8 text-ink-soft" style={{ ['--i' as string]: 2 }}>

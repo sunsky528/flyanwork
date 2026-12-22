@@ -17,7 +17,7 @@ export function SectionHeading({
     <div className="mb-10 flex items-end justify-between gap-6 md:mb-14" data-reveal>
       <div>
         <p className="eyebrow">{eyebrow}</p>
-        <h2 className="mt-2 text-title">{title}</h2>
+        <h2 className="mt-2 text-title"><Phrase text={title} /></h2>
       </div>
       {href ? (
         <Link href={href} className="group flex shrink-0 items-center gap-2 pb-2 text-sm tracking-[0.1em] text-ink-soft hover:text-ink">
@@ -42,7 +42,7 @@ export function PageIntro({
   aside?: React.ReactNode
 }) {
   return (
-    <section className="container-page pb-12 pt-14 md:pb-20 md:pt-24">
+    <section className="container-page pb-10 pt-10 md:pb-14 md:pt-16">
       <div className="intro max-w-3xl">
         <p className="eyebrow" style={{ ['--i' as string]: 0 }}>{eyebrow}</p>
         <h1 className="mt-3 text-display" style={{ ['--i' as string]: 1 }}>

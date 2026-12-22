@@ -3,6 +3,7 @@ import { BackLink } from '@/components/NavOrigin'
 import { notFound } from 'next/navigation'
 import { ConsultCard } from '@/components/ConsultCard'
 import { PageFont } from '@/components/PageFont'
+import { Phrase } from '@/components/Phrase'
 import { PrevNext, neighbours } from '@/components/PrevNext'
 import { RichTextBlock } from '@/components/RichText'
 import { SectionHeading } from '@/components/SectionHeading'
@@ -67,7 +68,7 @@ export default async function MaterialPage({ params }: Props) {
                   Material · No. {String(index + 1).padStart(2, '0')}
                 </p>
                 <h1 className="mt-2 text-title" style={{ ['--i' as string]: 1 }}>
-                  {material.title}
+                  <Phrase text={material.title} />
                 </h1>
                 {kind ? (
                   <p className="mt-4" style={{ ['--i' as string]: 2 }}>
