@@ -62,7 +62,8 @@ async function media(file: string, alt: string) {
     collection: 'media',
     data: { alt },
     file: { data: buf, mimetype: file.endsWith('.png') ? 'image/png' : 'image/jpeg', name: file, size: buf.length },
-    context: ctx,
+    // 每次新建：Blob 插件会在 req.context 上留下 skipCloudStorage，共用会让后续图片不再上传
+    context: { ...ctx },
   })
   return m.id
 }
@@ -73,7 +74,8 @@ async function mediaBuf(buf: Buffer, name: string, alt: string) {
     collection: 'media',
     data: { alt },
     file: { data: buf, mimetype: name.endsWith('.png') ? 'image/png' : 'image/jpeg', name, size: buf.length },
-    context: ctx,
+    // 每次新建：Blob 插件会在 req.context 上留下 skipCloudStorage，共用会让后续图片不再上传
+    context: { ...ctx },
   })
   return m.id
 }
@@ -100,7 +102,7 @@ const qr = (
     collection: 'media',
     data: { alt: '咨询二维码（示例，请在后台替换）' },
     file: { data: qrBuf, mimetype: 'image/png', name: 'qr-placeholder.png', size: qrBuf.length },
-    context: ctx,
+    context: { ...ctx },
   })
 ).id
 
