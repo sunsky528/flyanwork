@@ -1,0 +1,60 @@
+import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import { anyone, authenticated } from '../lib/access'
+import { revalidateAfterChange } from '../hooks/revalidate'
+
+/** 为图片生成一个极小的模糊占位图（base64），前台加载大图前先显示它，避免空白和抖动 */
+const generateBlur: CollectionBeforeChangeHook = async ({ data, req }) => {
+  const file = req.file
+  if (!file || !file.mimetype?.startsWith('image/') || file.mimetype === 'image/svg+xml') return data
+  // 普通上传时文件在内存里（data）；浏览器直传 Blob 时 Payload 会把文件取回到临时文件（tempFilePath）
+  const input = file.data?.length ? file.data : file.tempFilePath
+  if (!input) return data
+  try {
+    const sharp = (await import('sharp')).default
+    const buf = await sharp(input)
+      .rotate()
+      .resize(20, 20, { fit: 'inside' })
+      .webp({ quality: 50 })
+      .toBuffer()
+    data.blurDataURL = `data:image/webp;base64,${buf.toString('base64')}`
+  } catch (err) {
+    req.payload.logger.warn({ err, msg: 'blur placeholder failed' })
+  }
+  return data
+}
+
+export const Media: CollectionConfig = {
+  slug: 'media',
+  labels: { singular: '图片', plural: '图片库' },
+  admin: {
+    group: '设置',
+    hideAPIURL: true,
+    useAsTitle: 'alt',
+    description: '所有上传的图片都在这里。建议上传长边 2000 像素左右的 JPG/PNG/WebP。',
+  },
+  access: {
+    read: anyone,
+    create: authenticated,
+    update: authenticated,
+    delete: authenticated,
+  },
+  upload: {
+    mimeTypes: ['image/*'],
+    focalPoint: true,
+    crop: true,
+    adminThumbnail: ({ doc }) => (typeof doc.url === 'string' ? doc.url : null),
+  },
+  hooks: {
+    beforeChange: [generateBlur],
+    afterChange: [revalidateAfterChange],
+  },
+  fields: [
+    {
+      name: 'alt',
+      type: 'text',
+      label: '图片描述',
+      admin: { description: '简单描述图片内容（如“青瓷茶杯侧面”），有助于无障碍访问与搜索引擎。' },
+    },
+    { name: 'blurDataURL', type: 'text', admin: { hidden: true } },
+  ],
+}
