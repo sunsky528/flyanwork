@@ -482,15 +482,25 @@ body:has([data-gallery-home]) .site-header {
   --pad: max(20px, 48 * var(--u), (100vw - 82rem) / 2 + clamp(1.25rem, 4vw, 3rem));
   color: var(--color-ink);
 }
-/* 顶部一条、底边一点柔和的“空气”：保证导航和文字清晰，不遮展品 */
+/* 上下两端提亮一些：保证导航和文字清晰，不遮展品 */
 .gallery-scrim {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to top, rgb(239 235 229 / 0.9), rgb(239 235 229 / 0) 22%),
-    linear-gradient(to bottom, rgb(239 235 229 / 0.82), rgb(239 235 229 / 0.4) 70px, rgb(239 235 229 / 0) 130px);
+    linear-gradient(to top, rgb(244 239 231 / 0.92), rgb(244 239 231 / 0.62) 14%, rgb(244 239 231 / 0) 32%),
+    linear-gradient(to bottom, rgb(244 241 236 / 0.85), rgb(244 241 236 / 0) 120px);
 }
+/* 走近一件展品：四周稍暗，像灯光聚到这一件上 */
+.gallery-scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(74% 78% at 52% 42%, transparent 58%, rgb(92 70 46 / 0.16));
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-soft);
+}
+.gallery-scrim.is-focused::after { opacity: 1; }
 .gallery-ui .mask { display: block; overflow: hidden; }
 .gallery-ui .mask > span { display: block; }
 .gallery-ui .mask > span,
@@ -526,8 +536,7 @@ body:has([data-gallery-home]) .site-header {
   height: 1.5px;
   background: var(--color-clay);
 }
-/* 墙面较暗，走近后的小字用深一档的颜色 */
-.gallery-num { color: #86331a; font-weight: 600; letter-spacing: 0.12em; }
+.gallery-num { color: var(--color-clay-deep); font-weight: 600; letter-spacing: 0.12em; }
 .gallery-kicker .mask > span { display: flex; align-items: center; gap: 12px; }
 /* 展品类型：小标签，四种类型四种底色 */
 .gallery-kind {
@@ -538,12 +547,12 @@ body:has([data-gallery-home]) .site-header {
   font-style: normal;
   font-size: 0.86em;
   letter-spacing: 0.16em;
-  background: rgb(29 28 26 / 0.07);
+  background: var(--color-line);
   color: var(--color-ink-soft);
 }
 .gallery-kind-product { background: #efe2cf; color: #7a5326; }
 .gallery-kind-material { background: var(--color-clay-soft); color: var(--color-clay-deep); }
-.gallery-kind-set { background: var(--color-ink); color: #fff; }
+.gallery-kind-set { background: var(--color-ink); color: var(--color-paper); }
 .gallery-cat { color: var(--color-ink-soft); letter-spacing: 0.2em; }
 .gallery-client.is-price {
   font-family: var(--font-latin-only), var(--font-serif);
@@ -558,14 +567,14 @@ body:has([data-gallery-home]) .site-header {
   letter-spacing: 0.02em;
   text-wrap: balance;
 }
-.gallery-title { font-size: clamp(1.375rem, 32 * var(--u), 2rem); letter-spacing: 0.06em; }
+.gallery-title { font-size: clamp(1.5rem, 44 * var(--u), 2.9rem); letter-spacing: 0.1em; }
 .gallery-focus-title { font-size: clamp(1.5rem, 36 * var(--u), 2.5rem); }
 .gallery-title .mask, .gallery-focus-title .mask { padding-bottom: 0.1em; margin-bottom: -0.1em; }
 .gallery-client {
   margin-top: 10px;
   font-size: 14px;
   letter-spacing: 0.12em;
-  color: #86331a;
+  color: var(--color-clay-deep);
 }
 .gallery-lede {
   margin-top: 8px;
@@ -591,7 +600,7 @@ body:has([data-gallery-home]) .site-header {
   font-size: 14px;
   letter-spacing: 0.14em;
   background: var(--color-ink);
-  color: #fff;
+  color: var(--color-paper);
   transition: background-color 0.3s, transform 0.2s;
 }
 .gallery-btn:hover { background: var(--color-clay-deep); }
@@ -634,10 +643,10 @@ body:has([data-gallery-home]) .site-header {
   height: 48px;
   border: 1px solid var(--color-line-strong);
   border-radius: 50%;
-  background: rgb(250 248 245 / 0.82);
+  background: rgb(255 253 249 / 0.6);
   transition: background-color 0.25s, color 0.25s, border-color 0.25s;
 }
-.gallery-arrow:hover { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+.gallery-arrow:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
 .gallery-arrow:active { transform: scale(0.96); }
 .gallery-switch,
 .view-switch {
@@ -645,7 +654,6 @@ body:has([data-gallery-home]) .site-header {
   padding: 3px;
   border: 1px solid var(--color-line-strong);
   border-radius: 6px;
-  background: rgb(250 248 245 / 0.82);
   font-size: 12px;
   letter-spacing: 0.18em;
 }
@@ -658,9 +666,10 @@ body:has([data-gallery-home]) .site-header {
   border-radius: 4px;
 }
 .gallery-switch [aria-current='true'],
-.view-switch [aria-current='true'] { background: var(--color-ink); color: #fff; }
+.view-switch [aria-current='true'] { background: var(--color-ink); color: var(--color-paper); }
 .gallery-switch a:hover,
-.view-switch a:hover { background: rgb(29 28 26 / 0.06); }
+.view-switch a:hover { background: var(--color-line); }
+.gallery-switch { background: rgb(255 253 249 / 0.6); }
 .view-switch { background: var(--color-card); }
 
 /* ── 左上：操作提示（右侧是最大的一件展品） ── */
@@ -683,13 +692,13 @@ body:has([data-gallery-home]) .site-header {
   .gallery-ui { --pad: 20px; }
   .gallery-scrim {
     background:
-      linear-gradient(to top, rgb(239 235 229 / 0.94), rgb(239 235 229 / 0.78) 24%, rgb(239 235 229 / 0) 44%),
-      linear-gradient(to bottom, rgb(239 235 229 / 0.85), rgb(239 235 229 / 0) 90px);
+      linear-gradient(to top, rgb(244 239 231 / 0.95), rgb(244 239 231 / 0.78) 24%, rgb(244 239 231 / 0) 42%),
+      linear-gradient(to bottom, rgb(244 241 236 / 0.85), rgb(244 241 236 / 0) 100px);
   }
   .gallery-hint { top: 76px; }
   /* 最下面一行是切换、咨询和翻页，文字在它上面 */
   .gallery-caption { left: 20px; right: 20px; width: auto; bottom: 92px; }
-  .gallery-title { font-size: min(9.6vw, 1.375rem); line-height: 1.4; }
+  .gallery-title { font-size: min(7vw, 1.75rem); line-height: 1.4; }
   .gallery-focus-title { font-size: min(7.6vw, 5dvh); }
   .gallery-kicker { margin-bottom: 12px; }
   .gallery-lede { margin-top: 4px; font-size: 12.5px; line-height: 1.75; }
@@ -708,6 +717,15 @@ body:has([data-gallery-home]) .site-header {
 }
 
 /* ── 平面展墙（无 WebGL 时）：与 3D 展厅同一套边框（lib/frames.ts），尺寸用 em 换算 ── */
+/* 每件展品背后一团射灯的暖光 */
+.flat-wall li { position: relative; isolation: isolate; }
+.flat-wall li::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -9dvh -34% -4dvh;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.4) 62%, transparent);
+}
 .flat-frame {
   position: relative;
   display: inline-block;

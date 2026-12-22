@@ -60,7 +60,7 @@ const FRAME = 0.035 // 画框正面宽度
 const FULL = Math.PI * 2
 
 /* ───── 色彩 ───── */
-const AIR = '#e6dfd4' // 远处空气（雾）的颜色
+const AIR = '#f1eee8' // 远处空气（雾）的颜色：日光白盒子
 const ACCENT = '#c4532e'
 const INK = '#1d1c1a'
 
@@ -230,48 +230,59 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     ctx.restore()
   }
 
+  /** 极细的噪点：像涂料的质感，同时消掉深色渐变的色阶条纹。只算一小块再平铺，手机上也不费时 */
+  const noise = document.createElement('canvas')
+  noise.width = noise.height = 128
+  {
+    const ctx = noise.getContext('2d')!
+    const img = ctx.createImageData(128, 128)
+    const rnd = seeded(11)
+    for (let i = 0; i < img.data.length; i += 4) {
+      img.data[i + 3] = rnd() * 4 // 黑色，只有透明度
+    }
+    ctx.putImageData(img, 0, 0)
+  }
+  function grain(ctx: CanvasRenderingContext2D, w: number, h: number) {
+    ctx.fillStyle = ctx.createPattern(noise, 'repeat')!
+    ctx.fillRect(0, 0, w, h)
+  }
+
   await yieldToMain()
 
   /* ───── 墙：每个挂画位一块“灯光贴图”，沿圆周重复 ───── */
   function wallTexture(count: number, phase: number, tileMeters: number) {
-    const W = 256
-    const H = 512
+    const W = 512
+    const H = 1024
     const map = canvasTexture(W, H, (ctx) => {
-      // 暖灰石膏墙：上暗下亮，靠近地面再暗一点
       const base = ctx.createLinearGradient(0, 0, 0, H)
-      base.addColorStop(0, '#a99d8c')
-      base.addColorStop(0.22, '#bcb09f')
-      base.addColorStop(0.62, '#c8bdad')
-      base.addColorStop(0.97, '#b9ad9c')
-      base.addColorStop(1, '#a89b8a')
+      base.addColorStop(0, '#e2ddd4')
+      base.addColorStop(0.22, '#ebe6de')
+      base.addColorStop(0.62, '#f0ece5')
+      base.addColorStop(0.95, '#e9e4dc')
+      base.addColorStop(1, '#ded8ce')
       ctx.fillStyle = base
       ctx.fillRect(0, 0, W, H)
-      // 石膏肌理：极淡的明暗颗粒
-      const rnd = seeded(11)
-      for (let i = 0; i < 2600; i++) {
-        ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,252,245,0.07)' : 'rgba(90,70,50,0.05)'
-        ctx.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 1.5, 1 + rnd() * 1.5)
-      }
       const yOf = (m: number) => H * (1 - m / WALL_H)
       const px = W / tileMeters // 每米多少像素（横向）
-      // 射灯光斑：从天花板洒下来的光束 + 作品周围的亮区
-      glow(ctx, W / 2, yOf(WALL_H - 0.1), px * 0.85, H * 0.55, [
-        [0, 'rgba(255,248,235,0.75)'],
-        [0.45, 'rgba(255,248,235,0.3)'],
-        [1, 'rgba(255,248,235,0)'],
+      // 射灯：从天花板洒下来的光束 + 作品周围的亮区
+      glow(ctx, W / 2, yOf(WALL_H - 0.3), px * 0.7, H * 0.5, [
+        [0, 'rgba(255,253,248,0.95)'],
+        [0.45, 'rgba(255,253,248,0.4)'],
+        [1, 'rgba(255,253,248,0)'],
       ])
-      glow(ctx, W / 2, yOf(ART_Y + 0.15), px * 1.55, H * 0.3, [
-        [0, 'rgba(255,251,242,1)'],
-        [0.35, 'rgba(255,249,238,0.8)'],
-        [0.7, 'rgba(255,247,234,0.3)'],
-        [1, 'rgba(255,247,234,0)'],
+      glow(ctx, W / 2, yOf(ART_Y + 0.2), px * 1.75, H * 0.31, [
+        [0, 'rgba(255,254,251,1)'],
+        [0.42, 'rgba(255,254,251,0.85)'],
+        [0.72, 'rgba(255,254,251,0.3)'],
+        [1, 'rgba(255,254,251,0)'],
       ])
-      // 踢脚线与阴影缝
-      const skirting = yOf(0.1)
-      ctx.fillStyle = '#bfb4a5'
+      const skirting = yOf(0.09)
+      // 踢脚：一道内凹的细缝，墙像浮在地面上
+      ctx.fillStyle = '#f7f4ef'
       ctx.fillRect(0, skirting, W, H - skirting)
-      ctx.fillStyle = 'rgba(60,45,30,0.28)'
-      ctx.fillRect(0, skirting - 2, W, 2)
+      ctx.fillStyle = 'rgba(70,56,42,0.5)'
+      ctx.fillRect(0, H - 5, W, 5)
+      grain(ctx, W, H)
     })
     map.wrapS = THREE.RepeatWrapping
     map.repeat.set(count, 1)
@@ -294,19 +305,19 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
   /* ───── 天花：中间一道灯槽，靠墙两条灯轨 ───── */
   const ceilingMap = canvasTexture(64, 512, (ctx, w, h) => {
     // 天花压暗一档，灯槽和射灯的光才显得亮
-    ctx.fillStyle = '#cfc6b9'
+    ctx.fillStyle = '#e2ded7'
     ctx.fillRect(0, 0, w, h)
     const at = (r: number) => h * (1 - (r - innerR) / (ringR - innerR)) // 画布顶部 = 外墙
     const mid = at((ringR + innerR) / 2)
     const slotGlow = ctx.createLinearGradient(0, mid - 70, 0, mid + 70)
-    slotGlow.addColorStop(0, 'rgba(255,255,255,0)')
-    slotGlow.addColorStop(0.5, 'rgba(255,250,240,0.95)')
-    slotGlow.addColorStop(1, 'rgba(255,255,255,0)')
+    slotGlow.addColorStop(0, 'rgba(255,253,248,0)')
+    slotGlow.addColorStop(0.5, 'rgba(255,253,248,1)')
+    slotGlow.addColorStop(1, 'rgba(255,253,248,0)')
     ctx.fillStyle = slotGlow
     ctx.fillRect(0, mid - 70, w, 140)
-    ctx.fillStyle = '#fffefa'
-    ctx.fillRect(0, mid - 6, w, 12)
-    ctx.fillStyle = '#3f3a35'
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, mid - 5, w, 10)
+    ctx.fillStyle = '#c9c3b9'
     for (const r of [ringR - 1.25, innerR + 1.25]) ctx.fillRect(0, at(r) - 2, w, 4)
   })
   const ringSegments = Math.max(192, outerCount * 6)
@@ -319,7 +330,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
 
   // 轨道射灯：每个画位一盏，灯头朝向作品
   const fixtureGeo = keep(new THREE.CylinderGeometry(0.055, 0.07, 0.24, 12))
-  const fixtureMat = keep(new THREE.MeshBasicMaterial({ color: '#2a2826' }))
+  const fixtureMat = keep(new THREE.MeshBasicMaterial({ color: '#b9b2a7' }))
   const fixtures = new THREE.InstancedMesh(fixtureGeo, fixtureMat, outerCount + innerCount)
   {
     const m = new THREE.Matrix4()
@@ -335,30 +346,40 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     for (let j = 0; j < innerCount; j++) place(outerCount + j, -(j + 0.5) * (FULL / innerCount), innerR + 1.25, -0.55)
   }
   world.add(fixtures)
+  // 灯头里亮着的镜片：与灯具共用同一组位置
+  const lensGeo = keep(new THREE.CircleGeometry(0.056, 16).rotateX(Math.PI / 2).translate(0, -0.122, 0))
+  const lenses = new THREE.InstancedMesh(lensGeo, keep(new THREE.MeshBasicMaterial({ color: '#ffffff' })), fixtures.count)
+  lenses.instanceMatrix = fixtures.instanceMatrix
+  world.add(lenses)
   await yieldToMain()
 
   /* ───── 地面：抛光地坪；大屏半透明，透出下方的倒影 ───── */
-  const floorMap = canvasTexture(256, 512, (ctx, w, h) => {
-    // 暖灰水磨石：底色 + 细碎石子 + 作品前的光晕（画布顶部 = 外墙）
-    const g = ctx.createLinearGradient(0, 0, 0, h)
-    g.addColorStop(0, '#b4a999')
-    g.addColorStop(0.5, '#c2b8aa')
-    g.addColorStop(1, '#b8ad9e')
+  const floorMap = canvasTexture(512, 512, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h) // 画布顶部 = 外墙
+    g.addColorStop(0, '#d9c8b0')
+    g.addColorStop(0.5, '#d2bfa5')
+    g.addColorStop(1, '#c9b599')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, w, h)
+    // 浅橡木地板：每块板深浅略有不同，顺着板子有细木纹
     const rnd = seeded(5)
-    const chips = ['rgba(140,128,114,0.55)', 'rgba(226,218,205,0.6)', 'rgba(110,98,86,0.45)', 'rgba(196,150,120,0.35)']
-    for (let i = 0; i < 900; i++) {
-      ctx.fillStyle = chips[Math.floor(rnd() * chips.length)]
-      const r = 0.6 + rnd() * 1.6
-      ctx.beginPath()
-      ctx.ellipse(rnd() * w, rnd() * h, r, r * (0.6 + rnd() * 0.5), rnd() * Math.PI, 0, Math.PI * 2)
-      ctx.fill()
+    const boards = 14
+    for (let i = 0; i < boards; i++) {
+      const x = (i * w) / boards
+      ctx.fillStyle = rnd() > 0.5 ? `rgba(255,244,226,${0.2 * rnd()})` : `rgba(120,84,48,${0.1 * rnd()})`
+      ctx.fillRect(x, 0, w / boards, h)
+      for (let k = 0; k < 7; k++) {
+        ctx.fillStyle = `rgba(120,84,48,${0.05 + rnd() * 0.06})`
+        ctx.fillRect(x + rnd() * (w / boards), 0, 0.8, h)
+      }
+      ctx.fillStyle = 'rgba(96,66,38,0.28)'
+      ctx.fillRect(x, 0, 1, h)
     }
-    glow(ctx, w / 2, 0, w * 0.6, h * 0.3, [
-      [0, 'rgba(255,246,228,0.6)'],
-      [1, 'rgba(255,246,228,0)'],
+    glow(ctx, w / 2, 0, w * 0.62, h * 0.4, [
+      [0, 'rgba(255,252,244,0.6)'],
+      [1, 'rgba(255,252,244,0)'],
     ])
+    grain(ctx, w, h)
   })
   floorMap.wrapS = THREE.RepeatWrapping
   floorMap.repeat.set(outerCount, 1)
@@ -370,7 +391,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
         map: floorMap,
         side: THREE.DoubleSide,
         transparent: reflections,
-        opacity: reflections ? 0.84 : 1,
+        opacity: reflections ? 0.86 : 1,
       }),
     ),
   )
@@ -378,7 +399,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
   scene.add(floor)
   await yieldToMain()
 
-  /* ───── 标语：展品上方的立体字，每隔 5 件展品出现一次 ───── */
+  /* ───── 标语：展品上方的古铜字，每隔 5 件展品出现一次 ───── */
   if (opts.frieze) {
     const H = 0.62
     const text = opts.frieze.replace(/\s*·\s*/g, '　')
@@ -391,12 +412,15 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
       ctx.font = font
       ctx.letterSpacing = '14px'
       ctx.textBaseline = 'middle'
-      // 灯从上方来：影子落在字的下方，看起来像凸出墙面
-      ctx.shadowColor = 'rgba(40,26,12,0.5)'
-      ctx.shadowBlur = 7
-      ctx.shadowOffsetY = 8
-      ctx.fillStyle = '#4a3f34'
-      ctx.fillText(text, 20, 80)
+      // 古铜色金属字：只留一道很轻的影子
+      ctx.shadowColor = 'rgba(70,48,26,0.35)'
+      ctx.shadowBlur = 4
+      ctx.shadowOffsetY = 4
+      const bronze = ctx.createLinearGradient(0, 30, 0, 130)
+      bronze.addColorStop(0, '#a5814f')
+      bronze.addColorStop(1, '#6d5030')
+      ctx.fillStyle = bronze
+      ctx.fillText(text, 24, 80)
     })
     // 从圆筒内侧看，贴图左右是反的
     map.wrapS = THREE.RepeatWrapping
@@ -406,11 +430,14 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     const geo = keep(new THREE.CylinderGeometry(radius, radius, H, 48, 1, true, -arc / 2, arc))
     const mat = keep(new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: THREE.BackSide }))
     const every = 5
+    // 放进 Group：地面倒影只复制 Group 以外的东西，免得倒影垫在左下角的标题后面
+    const signs = new THREE.Group()
+    world.add(signs)
     for (let i = 0; i < Math.floor(outerCount / every); i++) {
       const letters = new THREE.Mesh(geo, mat)
       letters.position.y = 3.3
       letters.rotation.y = Math.PI / 2 + (2.5 + i * every) * slot
-      world.add(letters)
+      signs.add(letters)
     }
   }
 
@@ -424,8 +451,8 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
   )
   const shadowMap = canvasTexture(128, 128, (ctx, w, h) =>
     glow(ctx, w / 2, h / 2, w / 2, h / 2, [
-      [0, 'rgba(40,28,16,0.36)'],
-      [0.55, 'rgba(40,28,16,0.17)'],
+      [0, 'rgba(62,44,26,0.62)'],
+      [0.55, 'rgba(62,44,26,0.3)'],
       [1, 'rgba(40,28,16,0)'],
     ]),
   )
@@ -805,9 +832,9 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
   /** 博物馆式展签：编号 · 类型 / 名称 / 客户、价格或品类 */
   function labelMaterial(item: GalleryItem, index: number) {
     const map = canvasTexture(640, 410, (ctx, cw, ch) => {
-      ctx.fillStyle = '#fdfcfa'
+      ctx.fillStyle = '#ffffff'
       ctx.fillRect(0, 0, cw, ch)
-      ctx.strokeStyle = '#e2dcd2'
+      ctx.strokeStyle = 'rgba(120,100,80,0.18)'
       ctx.lineWidth = 3
       ctx.strokeRect(1.5, 1.5, cw - 3, ch - 3)
       const pad = 40
@@ -1228,14 +1255,27 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     needsRender = true
   }
 
+  // 鼠标带来的极轻微视差：画面像有纵深，不影响行走
+  const sway = { x: 0, y: 0, toX: 0, toY: 0 }
+  function stepSway(dt: number) {
+    const k = 1 - Math.exp(-dt / 0.5)
+    const dx = sway.toX - sway.x
+    const dy = sway.toY - sway.y
+    if (Math.abs(dx) + Math.abs(dy) < 1e-4) return
+    sway.x += dx * k
+    sway.y += dy * k
+    needsRender = true
+  }
+
   function paint() {
     const cos = Math.cos(pose.angle)
     const sin = Math.sin(pose.angle)
     camera.position.set(pose.radius * cos, pose.y, pose.radius * sin)
+    const yaw = pose.yaw + sway.x
     camera.lookAt(
-      camera.position.x + Math.cos(pose.yaw) * sin + Math.sin(pose.yaw) * cos,
-      camera.position.y + pose.pitch,
-      camera.position.z - Math.cos(pose.yaw) * cos + Math.sin(pose.yaw) * sin,
+      camera.position.x + Math.cos(yaw) * sin + Math.sin(yaw) * cos,
+      camera.position.y + pose.pitch + sway.y,
+      camera.position.z - Math.cos(yaw) * cos + Math.sin(yaw) * sin,
     )
     renderer.render(scene, camera)
   }
@@ -1323,6 +1363,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     }
     if (hoverT.size) stepHover(dt)
     stepLabels(dt)
+    stepSway(dt)
     if (needsRender) {
       paint()
       needsRender = false
@@ -1368,6 +1409,10 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
   const onMove = (e: PointerEvent) => {
     if (!pointer || pointer.id !== e.pointerId) {
       if (e.pointerType !== 'mouse') return
+      if (!reducedMotion) {
+        sway.toX = (e.clientX / window.innerWidth - 0.5) * 0.035
+        sway.toY = (0.5 - e.clientY / window.innerHeight) * 0.02
+      }
       cancelAnimationFrame(hoverFrame)
       hoverFrame = requestAnimationFrame(() => {
         const art = hit(e.clientX, e.clientY)

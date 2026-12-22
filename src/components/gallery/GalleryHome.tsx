@@ -268,12 +268,12 @@ export function GalleryHome({ items, extras = noExtras, kicker, title, intro }: 
       {/* 无 WebGL 时：可横向滑动的展墙 */}
       {mode === 'flat' ? <FlatWall items={list} initial={startFocus} onOpen={open} /> : null}
 
-      <div aria-hidden className="gallery-scrim" />
+      <div aria-hidden className={`gallery-scrim ${focusedItem ? 'is-focused' : ''}`} />
 
-      {/* 入场帷幕 */}
+      {/* 入场帷幕：慢慢退去，像展厅的灯一盏盏亮起来 */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-0 bg-paper transition-opacity duration-[900ms] ease-out ${
+        className={`pointer-events-none absolute inset-0 bg-paper transition-opacity duration-[1600ms] ease-out ${
           ready && !leaving ? 'opacity-0' : 'opacity-100'
         } ${leaving ? 'duration-500' : ''}`}
       />
