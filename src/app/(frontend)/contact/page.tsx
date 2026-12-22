@@ -19,7 +19,7 @@ export default async function ContactPage() {
   const items = [
     s.wechat && { icon: Chat, label: '微信', value: s.wechat, copy: true },
     s.email && { icon: Mail, label: '邮箱', value: s.email, href: `mailto:${s.email}`, copy: true },
-    s.phone && { icon: Phone, label: '电话', value: s.phone, href: `tel:${s.phone.replace(/\s/g, '')}` },
+    s.phone && { icon: Phone, label: '电话', value: s.phone, href: `tel:${s.phone.replace(/[^\d+]/g, '')}` },
     s.location && { icon: Pin, label: '地址', value: s.location },
   ].filter(Boolean) as {
     icon: typeof Chat
@@ -43,11 +43,11 @@ export default async function ContactPage() {
                 <Icon width={20} height={20} className="shrink-0 text-muted" />
                 <span className="w-12 shrink-0 text-sm text-muted">{label}</span>
                 {href ? (
-                  <a href={href} className="link-line min-w-0 flex-1 truncate">
+                  <a href={href} className="link-line min-w-0 flex-1 wrap-anywhere">
                     {value}
                   </a>
                 ) : (
-                  <span className="min-w-0 flex-1 truncate">{value}</span>
+                  <span className="min-w-0 flex-1 wrap-anywhere">{value}</span>
                 )}
                 {copy ? (
                   <CopyButton
@@ -61,11 +61,11 @@ export default async function ContactPage() {
               <li key={l.id ?? l.platform} className="flex items-center gap-4 border-b border-line py-5" data-reveal>
                 <span className="w-[calc(20px+3rem+1rem)] shrink-0 text-sm text-muted">{l.platform}</span>
                 {l.url ? (
-                  <a href={l.url} target="_blank" rel="noopener" className="link-line min-w-0 flex-1 truncate">
+                  <a href={l.url} target="_blank" rel="noopener" className="link-line min-w-0 flex-1 wrap-anywhere">
                     {l.handle || l.url}
                   </a>
                 ) : (
-                  <span className="min-w-0 flex-1 truncate">{l.handle}</span>
+                  <span className="min-w-0 flex-1 wrap-anywhere">{l.handle}</span>
                 )}
               </li>
             ))}

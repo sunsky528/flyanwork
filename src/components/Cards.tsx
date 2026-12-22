@@ -34,7 +34,7 @@ export function ProductCard({
         ) : null}
       </div>
       <div className="mt-4 flex flex-col gap-1 md:mt-5 md:flex-row md:items-baseline md:justify-between md:gap-4">
-        <H className="truncate font-serif text-[1.0625rem] leading-snug md:text-xl">{product.title}</H>
+        <H className="font-serif max-md:line-clamp-2 md:truncate text-[1.0625rem] leading-snug md:text-xl">{product.title}</H>
         {product.price ? <span className="price shrink-0">{product.price}</span> : null}
       </div>
       {product.tagline ? (
@@ -71,7 +71,7 @@ export function MaterialCard({
         </div>
         {kind ? <span className="tag absolute left-3 top-3 md:left-4 md:top-4">{kind}</span> : null}
       </div>
-      <H className="mt-4 truncate font-serif text-[1.0625rem] leading-snug md:mt-5 md:text-xl">{material.title}</H>
+      <H className="mt-4 font-serif max-md:line-clamp-2 md:truncate text-[1.0625rem] leading-snug md:mt-5 md:text-xl">{material.title}</H>
       <p className="mt-2 truncate text-xs tracking-wider text-muted md:text-[0.8125rem]">
         {material.applications?.length ? `可用于 ${material.applications.slice(0, 4).join(' · ')}` : '\u00a0'}
       </p>

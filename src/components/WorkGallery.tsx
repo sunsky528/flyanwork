@@ -56,6 +56,10 @@ export function WorkGallery({ images, title }: { images: Media[]; title: string 
     return () => window.removeEventListener('keydown', onKey)
   }, [step])
 
+  // 手机端相册按首图比例定高（限制在 4:5 到 3:2 之间），横版图不会被裁掉主体
+  const cover = images[0]
+  const ratio = Math.min(1.5, Math.max(0.8, (cover?.width || 4) / (cover?.height || 5)))
+
   if (!images.length) return <div className="aspect-[4/5] bg-paper-deep" />
 
   return (
@@ -70,7 +74,8 @@ export function WorkGallery({ images, title }: { images: Media[]; title: string 
               data-index={i}
               {...(i === 0 ? { 'data-art-target': true } : {})}
               onClick={() => open(i)}
-              className="relative aspect-[4/5] bg-paper-deep"
+              className="relative bg-paper-deep"
+              style={{ aspectRatio: ratio }}
               aria-label={`查看大图 ${i + 1}`}
             >
               <CmsImage media={m} sizes="100vw" priority={i === 0} />

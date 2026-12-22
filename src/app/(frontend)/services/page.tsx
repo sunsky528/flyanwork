@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { CmsImage } from '@/components/CmsImage'
 import { ArrowRight, serviceIcon } from '@/components/Icons'
 import { PageFont } from '@/components/PageFont'
+import { Phrase } from '@/components/Phrase'
 import { PageIntro } from '@/components/SectionHeading'
 import { asMedia, getServices } from '@/lib/payload'
 
@@ -70,7 +71,7 @@ export default async function ServicesPage() {
 
         <div className="mt-20 flex flex-col items-start justify-between gap-6 rounded-[10px] bg-paper-deep/70 p-8 md:flex-row md:items-center md:p-12" data-reveal>
           <div>
-            <h2 className="text-2xl md:text-3xl">把下一次活动、礼赠或 IP 更新做成可沉淀的内容资产。</h2>
+            <h2 className="text-2xl md:text-3xl"><Phrase text="把下一次活动、礼赠或 IP 更新做成可沉淀的内容资产。" /></h2>
             <p className="mt-2 text-ink-soft">从初步需求到正式方案，飞然可以先协助梳理预算、场景、人群和交付周期。</p>
           </div>
           <Link href="/contact" className="btn btn-primary shrink-0">

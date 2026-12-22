@@ -3,6 +3,7 @@ import { BackLink } from '@/components/NavOrigin'
 import { notFound } from 'next/navigation'
 import { CmsImage } from '@/components/CmsImage'
 import { PageFont } from '@/components/PageFont'
+import { Phrase } from '@/components/Phrase'
 import { RichTextBlock } from '@/components/RichText'
 import { WorkCard } from '@/components/WorkCard'
 import type { Work } from '@/payload-types'
@@ -61,7 +62,7 @@ export default async function PostPage({ params }: Props) {
             {formatDate(post.publishedAt)}
           </time>
           <h1 className="mt-3 text-[clamp(1.9rem,1.4rem+2.2vw,3rem)] leading-[1.3]" style={{ ['--i' as string]: 2 }}>
-            {post.title}
+            <Phrase text={post.title} />
           </h1>
           {post.excerpt ? (
             <p className="mt-6 text-lg leading-9 text-ink-soft" style={{ ['--i' as string]: 3 }}>

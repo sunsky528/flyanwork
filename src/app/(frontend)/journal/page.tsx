@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { CmsImage } from '@/components/CmsImage'
 import { PageFont } from '@/components/PageFont'
+import { Phrase } from '@/components/Phrase'
 import { PageIntro } from '@/components/SectionHeading'
 import { asMedia, formatDate, getPosts } from '@/lib/payload'
 
@@ -34,7 +35,7 @@ export default async function JournalPage() {
             ) : null}
             <div className={`flex flex-col justify-center ${leadCover ? 'md:col-span-5' : 'md:col-span-8'}`}>
               <p className="label">最新</p>
-              <h2 className="mt-4 text-title transition-colors group-hover:text-clay-deep">{lead.title}</h2>
+              <h2 className="mt-4 text-title transition-colors group-hover:text-clay-deep"><Phrase text={lead.title} /></h2>
               {lead.excerpt ? <p className="mt-5 leading-8 text-ink-soft">{lead.excerpt}</p> : null}
               <time className="mt-6 font-latin-only text-sm text-muted" dateTime={lead.publishedAt ?? undefined}>
                 {formatDate(lead.publishedAt)}
