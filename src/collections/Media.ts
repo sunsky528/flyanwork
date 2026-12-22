@@ -43,7 +43,11 @@ export const Media: CollectionConfig = {
     mimeTypes: ['image/*'],
     focalPoint: true,
     crop: true,
-    adminThumbnail: ({ doc }) => (typeof doc.url === 'string' ? doc.url : null),
+    // 后台缩略图走图片优化，列表一页不用下载十几张原图；SVG 不能走优化，直接用原文件
+    adminThumbnail: ({ doc }) => {
+      if (typeof doc.url !== 'string') return null
+      return doc.mimeType === 'image/svg+xml' ? doc.url : `/_next/image?url=${encodeURIComponent(doc.url)}&w=256&q=75`
+    },
   },
   hooks: {
     beforeChange: [generateBlur],

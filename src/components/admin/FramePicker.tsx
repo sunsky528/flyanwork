@@ -33,8 +33,8 @@ function idOf(value: unknown): string | null {
   return String(first)
 }
 
-type MediaLike = { url?: string | null } | number | string | null | undefined
-const urlOf = (m: MediaLike) => (m && typeof m === 'object' ? m.url ?? null : null)
+type MediaLike = { url?: string | null; thumbnailURL?: string | null } | number | string | null | undefined
+const urlOf = (m: MediaLike) => (m && typeof m === 'object' ? (m.thumbnailURL ?? m.url ?? null) : null)
 
 /** 关联内容的封面：案例 / 商品 / 素材取第一张图；案例集取封面，没有就取第一个案例的图 */
 function coverOf(doc: Record<string, unknown>): string | null {
@@ -85,7 +85,7 @@ function usePreview(path: string, imageField?: string, relationField?: string): 
           id,
           fetch(`${api}/media/${id}?depth=0`, { credentials: 'include' })
             .then((r) => (r.ok ? r.json() : null))
-            .then((doc: { url?: string } | null) => doc?.url ?? null)
+            .then((doc: MediaLike) => urlOf(doc))
             .catch(() => null),
         )
       }
