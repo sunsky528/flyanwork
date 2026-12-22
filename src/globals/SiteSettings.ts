@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 import { anyone, authenticated } from '../lib/access'
 import { revalidateGlobal } from '../hooks/revalidate'
 import { galleryFrameField } from '../lib/frameField'
+import { extractLink, validateLink } from '../lib/link'
 
 /**
  * 站点设置：按“在网站哪里看到”分成四页——首页展厅 / 品牌与关于 / 联系与微店 / 搜索与分享
@@ -161,6 +162,8 @@ export const SiteSettings: GlobalConfig = {
                   name: 'weidianUrl',
                   type: 'text',
                   label: '微店链接',
+                  validate: validateLink,
+                  hooks: { beforeChange: [extractLink] },
                   admin: {
                     width: '60%',
                     placeholder: 'https://weidian.com/?userid=…',

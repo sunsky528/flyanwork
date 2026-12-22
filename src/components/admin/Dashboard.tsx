@@ -16,7 +16,7 @@ export async function Dashboard({ payload, user }: Props) {
 
   const actions = [
     { href: `${ADMIN}/collections/works/create`, title: '添加案例', note: '上传图片、写介绍、选边框' },
-    { href: `${ADMIN}/collections/products/create`, title: '添加商品', note: '价格、图片和微店链接' },
+    { href: `${ADMIN}/collections/products/create`, title: '添加商品', note: '价格、图片和购买链接' },
     { href: `${ADMIN}/globals/site-settings`, title: '布置首页展厅', note: '挑选走廊上挂的展品' },
     {
       href: `${ADMIN}/collections/messages`,

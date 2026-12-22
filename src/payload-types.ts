@@ -336,7 +336,14 @@ export interface Product {
   _order?: string | null;
   title: string;
   price?: string | null;
+  /**
+   * 微店等平台的商品链接，可以直接粘贴整段分享文字。填好后网站会自动生成二维码。
+   */
   weidianUrl?: string | null;
+  /**
+   * 选填。填了链接可以不传；传了就优先显示这张。两项都留空时，显示店铺二维码。
+   */
+  qrCode?: (number | null) | Media;
   /**
    * 显示在商品卡片和首页展厅的展签上，40 字以内为宜。
    */
@@ -767,6 +774,7 @@ export interface ProductsSelect<T extends boolean = true> {
   title?: T;
   price?: T;
   weidianUrl?: T;
+  qrCode?: T;
   tagline?: T;
   images?: T;
   description?: T;

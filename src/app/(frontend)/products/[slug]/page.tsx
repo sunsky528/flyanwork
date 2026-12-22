@@ -43,7 +43,8 @@ export default async function ProductPage({ params }: Props) {
 
   const images = mediaList(product.images)
   const { index, prev, next } = neighbours(all, product)
-  const buyUrl = product.weidianUrl || settings.weidianUrl
+  // 商品只有二维码时不给店铺链接，免得按钮和二维码去的不是同一处
+  const buyUrl = product.weidianUrl || (product.qrCode ? null : settings.weidianUrl)
   const specs = specList(product)
 
   const serifText = [product.title, product.price, prev?.title, next?.title, richTextSerifText(product.description)].join('')
@@ -81,17 +82,17 @@ export default async function ProductPage({ params }: Props) {
               <div className="mt-8 flex gap-3">
                 {buyUrl ? (
                   <a href={buyUrl} target="_blank" rel="noopener" className="btn btn-primary flex-1 sm:flex-none">
-                    前往微店购买
+                    {product.weidianUrl ? '立即购买' : '前往微店购买'}
                     <ArrowUpRight width={16} height={16} />
                   </a>
-                ) : (
-                  <a href="#buy" className="btn btn-primary flex-1 sm:flex-none">
-                    扫码购买
-                  </a>
-                )}
+                ) : null}
                 <Link href={`/contact?subject=${encodeURIComponent(`商品：${product.title}`)}#message`} className="btn btn-ghost">
                   批量定制
                 </Link>
+              </div>
+
+              <div className="mt-6">
+                <WeidianCard settings={settings} product={product} compact />
               </div>
 
               {specs.length ? (
@@ -106,10 +107,6 @@ export default async function ProductPage({ params }: Props) {
               ) : null}
 
               {product.description ? <RichTextBlock data={product.description} className="mt-10" /> : null}
-
-              <div id="buy" className="mt-12 scroll-mt-28">
-                <WeidianCard settings={settings} url={product.weidianUrl} compact />
-              </div>
             </div>
           </div>
         </div>
