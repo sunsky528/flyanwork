@@ -462,7 +462,10 @@ function FlatWall({
                     loading={i < 3 || i === initial ? 'eager' : 'lazy'}
                     fetchPriority={i === (initial ?? 0) ? 'high' : undefined}
                     className="block h-[24dvh] w-auto max-w-[60vw] object-cover md:h-[30dvh]"
-                    style={{ aspectRatio: `${w.image.width} / ${w.image.height}` }}
+                    style={{
+                      aspectRatio: `${w.image.width} / ${w.image.height}`,
+                      background: w.image.blur ? `url(${w.image.blur}) center / cover` : undefined,
+                    }}
                   />
                 ) : (
                   <span className="block h-[24dvh] w-[19dvh] bg-paper-deep md:h-[30dvh] md:w-[24dvh]" />

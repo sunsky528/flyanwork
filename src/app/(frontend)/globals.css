@@ -569,7 +569,8 @@ body:has([data-gallery-home]) .site-header {
 }
 .gallery-title { font-size: clamp(1.5rem, 44 * var(--u), 2.9rem); letter-spacing: 0.1em; }
 .gallery-focus-title { font-size: clamp(1.5rem, 36 * var(--u), 2.5rem); }
-.gallery-title .mask, .gallery-focus-title .mask { padding-bottom: 0.1em; margin-bottom: -0.1em; }
+/* 遮罩要比字高一些，否则汉字的顶部会被切掉；负外边距抵消多出的高度 */
+.gallery-title .mask, .gallery-focus-title .mask { padding-block: 0.3em 0.1em; margin-block: -0.3em -0.1em; }
 .gallery-client {
   margin-top: 10px;
   font-size: 14px;

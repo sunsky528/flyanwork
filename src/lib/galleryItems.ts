@@ -17,7 +17,7 @@ export function toImage(m: Media | null | undefined, size: 'full' | 'thumb' = 'f
   if (!m?.url || !m.width || !m.height) return null
   // 案例集后面叠放的画框大半被挡住，用小图就够了
   const [large, small] = size === 'full' ? [1080, 828] : [640, 384]
-  return { src: texture(m.url, large), srcSmall: texture(m.url, small), width: m.width, height: m.height }
+  return { src: texture(m.url, large), srcSmall: texture(m.url, small), width: m.width, height: m.height, blur: m.blurDataURL }
 }
 
 /** 四种内容统一成展厅里的“展品” */

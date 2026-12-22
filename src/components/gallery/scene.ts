@@ -754,10 +754,18 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
       })
   }
 
+  /** 下载图片；网络断了会隔几秒自动重试，免得画框一直空着。onSettled 只在第一次有结果时调用 */
+  function loadImage(img: GalleryImage, onLoad: (tex: THREE.Texture) => void, onSettled?: () => void, attempt = 0) {
+    loader.load(pick(img), onLoad, undefined, () => {
+      if (attempt === 0) onSettled?.()
+      if (attempt < 4) setTimeout(() => !disposed && loadImage(img, onLoad, onSettled, attempt + 1), 2000 * 2 ** attempt)
+    })
+  }
+
   /** 把图片“裁切填满”到指定比例的画面上（叠放的案例图用） */
   function loadCover(img: GalleryImage, aspect: number) {
     const material = keep(new THREE.MeshBasicMaterial({ color: '#ffffff', map: null }))
-    loader.load(pick(img), (tex) => {
+    loadImage(img, (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace
       const r = img.width / img.height / aspect
       if (r > 1) {
@@ -800,8 +808,26 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     const material = keep(new THREE.MeshBasicMaterial({ color: '#ffffff' }))
     if (item.image) {
       pending++
-      loader.load(
-        pick(item.image),
+      let settled = false
+      const settle = () => {
+        if (settled) return
+        settled = true
+        if (--pending === 0) opts.onReady?.()
+      }
+      if (item.image.blur) {
+        loader.load(item.image.blur, (tex) => {
+          keep(tex)
+          if (material.map) return
+          tex.colorSpace = THREE.SRGBColorSpace
+          tex.generateMipmaps = false
+          tex.minFilter = THREE.LinearFilter
+          material.map = tex
+          material.needsUpdate = true
+          needsRender = true
+        })
+      }
+      loadImage(
+        item.image,
         (tex) => {
           tex.colorSpace = THREE.SRGBColorSpace
           tex.anisotropy = maxAniso
@@ -810,13 +836,10 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
             material.map = tex
             material.needsUpdate = true
             needsRender = true
-            if (--pending === 0) opts.onReady?.()
+            settle()
           })
         },
-        undefined,
-        () => {
-          if (--pending === 0) opts.onReady?.()
-        },
+        settle,
       )
     }
     const stack = (item.kind === 'set' ? item.stack ?? [] : []).slice(0, 2).map((img) => loadCover(img, width / height))
@@ -981,6 +1004,11 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
         add(layer, plane, img ?? placeholderMat, w, h, 1, 0, ART_Y, 0.034)
         target.add(layer)
       })
+      // 封面这一幅要整体放到两层叠放画框的前面，否则会被它们盖住
+      const front = new THREE.Group()
+      front.position.z = 0.06
+      target.add(front)
+      target = front
     }
 
     if (frame === 'shadowbox') {

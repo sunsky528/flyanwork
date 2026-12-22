@@ -3,7 +3,14 @@ import type { FrameStyle } from '@/lib/frames'
 /** 首页展厅的展品类型（不依赖 three.js，服务端也能用） */
 export type GalleryKind = 'work' | 'set' | 'product' | 'material'
 
-export type GalleryImage = { src: string; srcSmall?: string; width: number; height: number }
+export type GalleryImage = {
+  src: string
+  srcSmall?: string
+  width: number
+  height: number
+  /** 极小的模糊图（内联），原图到之前先显示它 */
+  blur?: string | null
+}
 
 export type GalleryItem = {
   /** 唯一键：类型 + slug */
