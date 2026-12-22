@@ -30,6 +30,7 @@ export const Media: CollectionConfig = {
     group: '设置',
     hideAPIURL: true,
     useAsTitle: 'alt',
+    defaultColumns: ['filename', 'alt', 'updatedAt'],
     description: '所有上传的图片都在这里。建议上传长边 2000 像素左右的 JPG/PNG/WebP。',
   },
   access: {
@@ -55,6 +56,6 @@ export const Media: CollectionConfig = {
       label: '图片描述',
       admin: { description: '简单描述图片内容（如“青瓷茶杯侧面”），有助于无障碍访问与搜索引擎。' },
     },
-    { name: 'blurDataURL', type: 'text', admin: { hidden: true } },
+    { name: 'blurDataURL', type: 'text', admin: { hidden: true, disableListColumn: true, disableListFilter: true } },
   ],
 }
