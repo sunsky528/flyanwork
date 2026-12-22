@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight } from './Icons'
 
 /**
  * 详情页的“返回”跟着来路走：
- * - 从展厅（首页 / 案例展厅）点进来 → 「返回展厅」，回去后直接站在刚才看的那件展品面前
+ * - 从展厅（首页 / 案例）点进来 → 「返回展厅」，回去后直接站在刚才看的那件展品面前
  * - 从列表点进来 → 「返回列表」，回到刚才滚动到的位置
  * - 案例集 → 案例 → 返回案例集 → 再返回它自己的来路
  * - 详情页之间横向跳转（更多案例等）不改变来路；直接打开详情页时用默认的「全部…」
@@ -20,7 +20,7 @@ type Entry = { href: string; kind: Kind; label: string; y: number }
 
 const HUBS: Record<string, { kind: Kind; label: string }> = {
   '/': { kind: 'gallery', label: '返回展厅' },
-  '/works': { kind: 'gallery', label: '返回案例展厅' },
+  '/works': { kind: 'gallery', label: '返回展厅' },
   '/works/list': { kind: 'list', label: '返回案例列表' },
   '/products': { kind: 'list', label: '返回商品列表' },
   '/materials': { kind: 'list', label: '返回素材列表' },

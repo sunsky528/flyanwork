@@ -38,6 +38,8 @@ export function GalleryRowLabel() {
           .then((d: { title?: string; visible?: boolean } | null) => (d ? { title: d.title ?? '', hidden: d.visible === false } : null))
           .catch(() => null),
       )
+      // 几秒后作废：改完标题或显示状态再回来，看到的才是新的
+      setTimeout(() => titleCache.delete(key), 5000)
     }
     let alive = true
     titleCache.get(key)!.then((d) => alive && setDoc(d))

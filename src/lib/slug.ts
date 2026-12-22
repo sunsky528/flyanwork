@@ -10,6 +10,13 @@ export const toSlug = (input: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60)
 
+/** 网址重复时自动加 -2、-3…（同名内容、重复复制），而不是报错让人去改网址 */
+export async function uniqueSlug(base: string, taken: (slug: string) => Promise<boolean>) {
+  let slug = base
+  for (let n = 2; await taken(slug); n++) slug = `${base}-${n}`
+  return slug
+}
+
 const randomId = () => Math.random().toString(36).slice(2, 8)
 
 /**
@@ -18,16 +25,19 @@ const randomId = () => Math.random().toString(36).slice(2, 8)
  */
 const formatSlug =
   (prefix: string): FieldHook =>
-  ({ value, data, originalDoc, operation }) => {
-    if (typeof value === 'string' && value.trim()) {
-      const s = toSlug(value)
-      if (s) return s
-    }
-    if (operation === 'create' || !originalDoc?.slug) {
-      const fromTitle = typeof data?.title === 'string' ? toSlug(data.title) : ''
-      return fromTitle || `${prefix}-${randomId()}`
-    }
-    return originalDoc.slug
+  async ({ value, data, originalDoc, operation, collection, req }) => {
+    const updating = operation === 'update'
+    const typed = typeof value === 'string' ? toSlug(value) : ''
+    if (updating && originalDoc?.slug && (!typed || typed === originalDoc.slug)) return originalDoc.slug
+    const fromTitle = typeof data?.title === 'string' ? toSlug(data.title) : ''
+    return uniqueSlug(typed || fromTitle || `${prefix}-${randomId()}`, async (slug) => {
+      const { totalDocs } = await req.payload.count({
+        collection: collection!.slug as 'works',
+        where: { slug: { equals: slug }, ...(updating && originalDoc ? { id: { not_equals: originalDoc.id } } : {}) },
+        req,
+      })
+      return totalDocs > 0
+    })
   }
 
 export const slugField = (prefix: string): TextField => ({

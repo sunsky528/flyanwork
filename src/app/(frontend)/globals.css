@@ -482,18 +482,13 @@ body:has([data-gallery-home]) .site-header {
   --pad: max(20px, 48 * var(--u), (100vw - 82rem) / 2 + clamp(1.25rem, 4vw, 3rem));
   color: var(--color-ink);
 }
-/* 底部一层柔和的“空气”，保证文字在任何画面上都清晰 */
+/* 顶部一条、底边一点柔和的“空气”：保证导航和文字清晰，不遮展品 */
 .gallery-scrim {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(130% 100% at 50% 42%, transparent 58%, rgb(60 48 36 / 0.16)),
-    radial-gradient(62% 125% at 0% 100%, rgb(239 235 229 / 0.96), rgb(239 235 229 / 0.75) 42%, rgb(239 235 229 / 0) 78%),
-    linear-gradient(to top, rgb(239 235 229 / 0.94), rgb(239 235 229 / 0.55) 24%, rgb(239 235 229 / 0) 46%),
-    /* 左上角加厚一些：内墙标语正好从品牌名后面经过 */
-    radial-gradient(520px 170px at max(230px, (100vw - 82rem) / 2 + 170px) 0, rgb(239 235 229 / 0.96) 45%, rgb(239 235 229 / 0)),
-    /* 顶部一层淡雾：让品牌名和导航不被墙上的标语、灯轨干扰 */
+    linear-gradient(to top, rgb(239 235 229 / 0.9), rgb(239 235 229 / 0) 22%),
     linear-gradient(to bottom, rgb(239 235 229 / 0.82), rgb(239 235 229 / 0.4) 70px, rgb(239 235 229 / 0) 130px);
 }
 .gallery-ui .mask { display: block; overflow: hidden; }
@@ -514,7 +509,7 @@ body:has([data-gallery-home]) .site-header {
   position: absolute;
   left: var(--pad);
   bottom: max(24px, 52 * var(--u));
-  width: min(620px, 46vw);
+  width: min(700px, 47vw);
 }
 .gallery-kicker {
   display: flex;
@@ -531,7 +526,8 @@ body:has([data-gallery-home]) .site-header {
   height: 1.5px;
   background: var(--color-clay);
 }
-.gallery-num { color: var(--color-clay-deep); font-weight: 600; letter-spacing: 0.12em; }
+/* 墙面较暗，走近后的小字用深一档的颜色 */
+.gallery-num { color: #86331a; font-weight: 600; letter-spacing: 0.12em; }
 .gallery-kicker .mask > span { display: flex; align-items: center; gap: 12px; }
 /* 展品类型：小标签，四种类型四种底色 */
 .gallery-kind {
@@ -548,7 +544,7 @@ body:has([data-gallery-home]) .site-header {
 .gallery-kind-product { background: #efe2cf; color: #7a5326; }
 .gallery-kind-material { background: var(--color-clay-soft); color: var(--color-clay-deep); }
 .gallery-kind-set { background: var(--color-ink); color: #fff; }
-.gallery-cat { color: var(--color-muted); letter-spacing: 0.2em; }
+.gallery-cat { color: var(--color-ink-soft); letter-spacing: 0.2em; }
 .gallery-client.is-price {
   font-family: var(--font-latin-only), var(--font-serif);
   font-size: clamp(20px, 26 * var(--u), 28px);
@@ -562,20 +558,20 @@ body:has([data-gallery-home]) .site-header {
   letter-spacing: 0.02em;
   text-wrap: balance;
 }
-.gallery-title { font-size: clamp(2.1rem, 64 * var(--u), 4.25rem); }
-.gallery-focus-title { font-size: clamp(1.75rem, 48 * var(--u), 3.25rem); }
+.gallery-title { font-size: clamp(1.375rem, 32 * var(--u), 2rem); letter-spacing: 0.06em; }
+.gallery-focus-title { font-size: clamp(1.5rem, 36 * var(--u), 2.5rem); }
 .gallery-title .mask, .gallery-focus-title .mask { padding-bottom: 0.1em; margin-bottom: -0.1em; }
 .gallery-client {
   margin-top: 10px;
   font-size: 14px;
   letter-spacing: 0.12em;
-  color: var(--color-clay-deep);
+  color: #86331a;
 }
 .gallery-lede {
-  max-width: 32em;
-  margin-top: calc(16 * var(--u));
-  font-size: max(14px, 15 * var(--u));
+  margin-top: 8px;
+  font-size: 13px;
   line-height: 1.8;
+  text-wrap: pretty;
   color: var(--color-ink-soft);
 }
 .gallery-actions {
@@ -620,55 +616,15 @@ body:has([data-gallery-home]) .site-header {
   color: var(--color-muted);
 }
 
-/* ── 右下：导览条（编号、进度、翻页、浏览方式） ── */
+/* ── 右下：咨询、翻页、浏览方式 ── */
 .gallery-dock {
   position: absolute;
   right: var(--pad);
   bottom: max(24px, 52 * var(--u));
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 28px;
-}
-.gallery-now { width: 230px; }
-.gallery-count {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-family: var(--font-latin-only);
-  font-size: 15px;
-  color: var(--color-muted);
-}
-.gallery-count b {
-  font-size: 34px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--color-ink);
-  font-variant-numeric: tabular-nums;
-}
-.gallery-now-title .gallery-kind { margin-right: 8px; padding: 1px 6px; font-size: 11px; letter-spacing: 0.12em; }
-.gallery-now-title {
-  display: block;
-  margin-top: 8px;
-  overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: var(--color-ink-soft);
-}
-.gallery-progress {
-  display: block;
-  height: 2px;
-  margin-top: 12px;
-  background: var(--color-line);
-  overflow: hidden;
-}
-.gallery-progress i {
-  display: block;
-  height: 100%;
-  background: var(--color-clay);
-  transform-origin: left;
-  transition: transform 0.6s var(--ease-soft);
 }
 .gallery-arrows { display: flex; gap: 8px; }
 .gallery-arrow {
@@ -707,16 +663,17 @@ body:has([data-gallery-home]) .site-header {
 .view-switch a:hover { background: rgb(29 28 26 / 0.06); }
 .view-switch { background: var(--color-card); }
 
-/* ── 右上：操作提示 ── */
+/* ── 左上：操作提示（右侧是最大的一件展品） ── */
 .gallery-hint {
   position: absolute;
-  right: var(--pad);
+  left: var(--pad);
   top: max(88px, 112 * var(--u));
   display: flex;
   gap: 18px;
   font-size: 12px;
   letter-spacing: 0.2em;
-  color: var(--color-muted);
+  color: var(--color-ink-soft);
+  white-space: nowrap;
 }
 .gallery-hint span { display: flex; align-items: center; gap: 8px; }
 .gallery-hint span::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--color-clay); }
@@ -726,30 +683,28 @@ body:has([data-gallery-home]) .site-header {
   .gallery-ui { --pad: 20px; }
   .gallery-scrim {
     background:
-      linear-gradient(to top, rgb(239 235 229 / 0.96), rgb(239 235 229 / 0.8) 34%, rgb(239 235 229 / 0) 66%),
+      linear-gradient(to top, rgb(239 235 229 / 0.94), rgb(239 235 229 / 0.78) 24%, rgb(239 235 229 / 0) 44%),
       linear-gradient(to bottom, rgb(239 235 229 / 0.85), rgb(239 235 229 / 0) 90px);
   }
-  .gallery-hint { display: none; }
-  .gallery-caption { left: 20px; right: 20px; width: auto; bottom: 128px; }
-  .gallery-title { font-size: min(9.6vw, 6dvh); }
+  .gallery-hint { top: 76px; }
+  /* 最下面一行是切换、咨询和翻页，文字在它上面 */
+  .gallery-caption { left: 20px; right: 20px; width: auto; bottom: 92px; }
+  .gallery-title { font-size: min(9.6vw, 1.375rem); line-height: 1.4; }
   .gallery-focus-title { font-size: min(7.6vw, 5dvh); }
   .gallery-kicker { margin-bottom: 12px; }
-  .gallery-lede { margin-top: 10px; font-size: 13.5px; line-height: 1.75; }
+  .gallery-lede { margin-top: 4px; font-size: 12.5px; line-height: 1.75; }
   .gallery-actions { margin-top: 18px; }
   .gallery-btn { min-height: 44px; padding: 0 18px; font-size: 13px; }
-  .gallery-dock { left: 20px; right: 20px; bottom: 26px; justify-content: space-between; align-items: center; gap: 16px; }
-  .gallery-now { width: auto; flex: 1; min-width: 0; }
-  .gallery-count b { font-size: 26px; }
-  .gallery-now-title { margin-top: 4px; }
-  .gallery-progress { margin-top: 8px; }
-  .gallery-switch { display: none; }
+  .gallery-dock { left: 20px; right: 20px; bottom: 26px; justify-content: space-between; gap: 10px; }
+  .gallery-dock .gallery-link { order: 1; }
+  .gallery-arrows { order: 2; }
+  .gallery-switch > * { padding: 0 10px 0 calc(10px + 0.18em); }
   .gallery-arrow { width: 46px; height: 46px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .gallery-caption { bottom: 18px; right: 360px; }
-  .gallery-lede { display: none; }
+  .gallery-lede, .gallery-client, .gallery-hint { display: none; }
   .gallery-dock { left: auto; bottom: 18px; }
-  .gallery-now { width: 200px; }
 }
 
 /* ── 平面展墙（无 WebGL 时）：与 3D 展厅同一套边框（lib/frames.ts），尺寸用 em 换算 ── */

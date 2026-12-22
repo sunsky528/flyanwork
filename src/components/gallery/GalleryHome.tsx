@@ -15,53 +15,33 @@ type Props = {
   extras?: GalleryItem[]
   kicker: string
   title: string
-  titleEn?: string | null
   intro?: string | null
-  /** 开场文字下方的按钮：第一个是主按钮 */
-  actions?: { href: string; label: string }[]
-  /** 右下角「展厅 / 列表」切换里，列表指向哪里 */
-  listHref?: string
-  /** 记住走到哪儿的存储键：首页展厅与案例展厅各记各的 */
-  storageKey?: string
 }
 
 const noExtras: GalleryItem[] = []
-const defaultActions = [
-  { href: '/works', label: '查看全部案例' },
-  { href: '/products', label: '产品与素材' },
-  { href: '/contact', label: '预约咨询' },
-]
+/** 记住走到哪儿：从详情页或其他页面回来时停在原处 */
+const ANGLE_KEY = 'gallery:angle'
 
 /**
- * 首页：可以“走进去”的环形展厅。展品可以是案例、案例集、商品或定制素材。
+ * 首页与「案例」共用：可以“走进去”的环形展厅。展品可以是案例、案例集、商品或定制素材。
  * - 滚轮 / 拖动 / ← → 键：沿走廊行走
  * - 点击展品：走近细看；再次点击（或回车）：进入对应的详情页
  * - Esc 或点击空白：后退
  * 不支持 WebGL 的设备自动换成可横向滑动的“展墙”，不会出现“3D 不可用”的提示。
  * 带 ?case=slug 进来时（如从案例列表点进来），直接走到这件案例面前。
  */
-export function GalleryHome({
-  items,
-  extras = noExtras,
-  kicker,
-  title,
-  titleEn,
-  intro,
-  actions = defaultActions,
-  listHref = '/works/list',
-  storageKey = 'gallery:angle',
-}: Props) {
-  const ANGLE_KEY = storageKey
+export function GalleryHome({ items, extras = noExtras, kicker, title, intro }: Props) {
   const router = useRouter()
   const stageRef = useRef<HTMLDivElement>(null)
   const controlRef = useRef<GalleryControl | null>(null)
   const [mode, setMode] = useState<'loading' | '3d' | 'flat'>('loading')
   const [ready, setReady] = useState(false)
   const [focused, setFocused] = useState<number | null>(null)
-  const [current, setCurrent] = useState(0)
   const [pill, setPill] = useState<{ x: number; y: number } | null>(null)
   const [leaving, setLeaving] = useState(false)
   const [isTouch, setIsTouch] = useState(false)
+  /** 访客动过一次之后，操作提示就不再显示 */
+  const [moved, setMoved] = useState(false)
   const [list, setList] = useState(items)
   const [startFocus, setStartFocus] = useState<number | undefined>(undefined)
   /** 点开展品时浮在原位置的图片：页面切换时由浏览器把它“搬”到详情页的大图位置 */
@@ -122,7 +102,7 @@ export function GalleryHome({
         router.push(item.href)
       }
     },
-    [router, ANGLE_KEY],
+    [router],
   )
 
   // 启动 3D 展厅（three.js 按需加载，不阻塞首屏）
@@ -210,7 +190,6 @@ export function GalleryHome({
             setFocused(i)
             if (i !== null) router.prefetch(hung[i].href)
           },
-          onIndexChange: setCurrent,
           onOpen: (i, rect) => open(i, rect),
           onHover: setPill,
           onReady: () => !cancelled && setReady(true),
@@ -242,7 +221,7 @@ export function GalleryHome({
       else gl.context.getExtension('WEBGL_lose_context')?.loseContext()
       controlRef.current = null
     }
-  }, [items, extras, kicker, router, open, ANGLE_KEY])
+  }, [items, extras, kicker, router, open])
 
   // 键盘：← → 行走，回车打开，Esc 后退
   useEffect(() => {
@@ -252,6 +231,7 @@ export function GalleryHome({
       const t = e.target as HTMLElement | null
       if (t && (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName))) return
       if (document.documentElement.style.overflow === 'hidden') return // 移动端菜单打开时
+      setMoved(true)
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault()
         c.step(1)
@@ -269,14 +249,14 @@ export function GalleryHome({
   }, [focused, leaving])
 
   const focusedItem = focused !== null ? list[focused] : null
-  const shownItem = list[focused ?? current]
-  const shown = focused ?? current
   const num = (i: number) => String(i + 1).padStart(2, '0')
 
   return (
     <section
       data-gallery-home
       aria-label="展厅"
+      onPointerDown={() => setMoved(true)}
+      onWheel={() => setMoved(true)}
       className="fixed inset-0 z-30 select-none overflow-hidden bg-paper"
     >
       {/* 3D 画布 */}
@@ -324,19 +304,10 @@ export function GalleryHome({
 
       {/* 界面层 */}
       <div className={`gallery-ui pointer-events-none absolute inset-0 z-10 ${ready ? 'is-ready' : ''}`}>
-        {mode === '3d' ? (
+        {mode === '3d' && !moved && !focusedItem ? (
           <p className="gallery-hint rise" style={{ ['--step' as string]: 6 }} aria-hidden>
-            {focusedItem ? (
-              <>
-                <span>{isTouch ? '再点一下展品，查看详情' : '再次点击展品，查看详情'}</span>
-                <span>点击空白处后退</span>
-              </>
-            ) : (
-              <>
-                <span>{isTouch ? '左右滑动漫步' : '滚动或拖动漫步'}</span>
-                <span>点击展品走近</span>
-              </>
-            )}
+            <span>{isTouch ? '左右滑动漫步' : '滚动或拖动漫步'}</span>
+            <span>点击展品走近</span>
           </p>
         ) : null}
 
@@ -365,11 +336,6 @@ export function GalleryHome({
                   {focusedItem.meta}
                 </p>
               ) : null}
-              {focusedItem.subtitle ? (
-                <p className="gallery-lede rise" style={{ ['--step' as string]: 3 }}>
-                  {focusedItem.subtitle}
-                </p>
-              ) : null}
               <div className="gallery-actions rise" style={{ ['--step' as string]: 4 }}>
                 <button
                   type="button"
@@ -391,11 +357,6 @@ export function GalleryHome({
             </div>
           ) : (
             <div key="intro">
-              <p className="gallery-kicker">
-                <span className="mask">
-                  <span style={{ ['--step' as string]: 1 }}>{kicker}</span>
-                </span>
-              </p>
               <h1 className="gallery-title">
                 <span className="mask">
                   <span style={{ ['--step' as string]: 2 }}>{title}</span>
@@ -405,40 +366,14 @@ export function GalleryHome({
                 // 首屏最大的一段文字：首帧就可见（只做轻微位移），否则会推迟 LCP
                 <p className="gallery-lede nudge">{intro}</p>
               ) : null}
-              <div className="gallery-actions rise" style={{ ['--step' as string]: 5 }}>
-                {actions.map((a, i) =>
-                  i === 0 ? (
-                    <Link key={a.href} href={a.href} className="gallery-btn pointer-events-auto">
-                      {a.label}
-                      <ArrowRight width={16} height={16} />
-                    </Link>
-                  ) : (
-                    <Link key={a.href} href={a.href} className="gallery-link pointer-events-auto">
-                      {a.label}
-                    </Link>
-                  ),
-                )}
-              </div>
             </div>
           )}
         </div>
 
         <div className="gallery-dock rise" style={{ ['--step' as string]: 5 }}>
-          {list.length ? (
-            <div className="gallery-now" aria-hidden>
-              <span className="gallery-count">
-                <b>{num(shown)}</b>/ {num(list.length - 1)}
-                {titleEn ? <span className="ml-auto text-[11px] tracking-[0.24em] uppercase">{titleEn}</span> : null}
-              </span>
-              <span className="gallery-now-title">
-                {shownItem ? <em className={`gallery-kind gallery-kind-${shownItem.kind}`}>{kindLabel[shownItem.kind]}</em> : null}
-                {shownItem?.title}
-              </span>
-              <span className="gallery-progress">
-                <i style={{ transform: `scaleX(${(shown + 1) / list.length})` }} />
-              </span>
-            </div>
-          ) : null}
+          <Link href="/contact" className="gallery-link pointer-events-auto">
+            预约咨询
+          </Link>
           {mode === '3d' ? (
             <div className="gallery-arrows pointer-events-auto" role="group" aria-label="在展厅中移动">
               <button type="button" className="gallery-arrow" aria-label="上一个" onClick={() => controlRef.current?.step(-1)}>
@@ -451,7 +386,7 @@ export function GalleryHome({
           ) : null}
           <div className="gallery-switch pointer-events-auto" role="group" aria-label="浏览方式">
             <span aria-current="true">展厅</span>
-            <Link href={listHref}>列表</Link>
+            <Link href="/works/list">列表</Link>
           </div>
         </div>
       </div>

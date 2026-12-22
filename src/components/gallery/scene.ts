@@ -35,8 +35,6 @@ export type GalleryOptions = {
   focusIndex?: number
   reducedMotion: boolean
   onFocusChange?: (index: number | null) => void
-  /** 漫步时，当前正对的展品（用于界面上的“03 / 08”） */
-  onIndexChange?: (index: number) => void
   onOpen?: (index: number, rect: DOMRect) => void
   onHover?: (state: { x: number; y: number } | null) => void
   onReady?: () => void
@@ -241,11 +239,11 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     const map = canvasTexture(W, H, (ctx) => {
       // 暖灰石膏墙：上暗下亮，靠近地面再暗一点
       const base = ctx.createLinearGradient(0, 0, 0, H)
-      base.addColorStop(0, '#c9bfb1')
-      base.addColorStop(0.22, '#d6cdc0')
-      base.addColorStop(0.62, '#dcd4c8')
-      base.addColorStop(0.97, '#d0c6b8')
-      base.addColorStop(1, '#c3b8a9')
+      base.addColorStop(0, '#a99d8c')
+      base.addColorStop(0.22, '#bcb09f')
+      base.addColorStop(0.62, '#c8bdad')
+      base.addColorStop(0.97, '#b9ad9c')
+      base.addColorStop(1, '#a89b8a')
       ctx.fillStyle = base
       ctx.fillRect(0, 0, W, H)
       // 石膏肌理：极淡的明暗颗粒
@@ -380,30 +378,40 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
   scene.add(floor)
   await yieldToMain()
 
-  /* ───── 内墙上方的大字标语：像展厅墙面贴字，沿内墙一圈 ───── */
+  /* ───── 标语：展品上方的立体字，每隔 5 件展品出现一次 ───── */
   if (opts.frieze) {
-    const FRIEZE_H = 0.62
-    const text = `${opts.frieze.replace(/\s*·\s*/g, '　')}　　·　　`
-    const pxPerM = 160 / FRIEZE_H
+    const H = 0.62
+    const text = opts.frieze.replace(/\s*·\s*/g, '　')
+    const font = `500 104px ${opts.serifFamily}`
     const measure = document.createElement('canvas').getContext('2d')!
-    measure.font = `500 104px ${opts.serifFamily}`
-    const tw = Math.ceil(measure.measureText(text).width)
-    const friezeMap = canvasTexture(tw, 160, (ctx) => {
-      ctx.font = `500 104px ${opts.serifFamily}`
+    measure.font = font
+    measure.letterSpacing = '14px'
+    const tw = Math.ceil(measure.measureText(text).width) + 40
+    const map = canvasTexture(tw, 160, (ctx) => {
+      ctx.font = font
+      ctx.letterSpacing = '14px'
       ctx.textBaseline = 'middle'
-      ctx.fillStyle = '#3a342e'
-      ctx.fillText(text, 0, 84)
+      // 灯从上方来：影子落在字的下方，看起来像凸出墙面
+      ctx.shadowColor = 'rgba(40,26,12,0.5)'
+      ctx.shadowBlur = 7
+      ctx.shadowOffsetY = 8
+      ctx.fillStyle = '#4a3f34'
+      ctx.fillText(text, 20, 80)
     })
-    friezeMap.wrapS = THREE.RepeatWrapping
-    friezeMap.repeat.set(Math.max(1, Math.round((FULL * innerR * pxPerM) / tw)), 1)
-    const frieze = new THREE.Mesh(
-      keep(new THREE.CylinderGeometry(innerR + 0.012, innerR + 0.012, FRIEZE_H, ringSegments, 1, true)),
-      keep(
-        new THREE.MeshBasicMaterial({ map: friezeMap, transparent: true, opacity: 0.62, depthWrite: false }),
-      ),
-    )
-    frieze.position.y = 3.95
-    world.add(frieze)
+    // 从圆筒内侧看，贴图左右是反的
+    map.wrapS = THREE.RepeatWrapping
+    map.repeat.x = -1
+    const radius = ringR - 0.015
+    const arc = (tw * H) / 160 / radius
+    const geo = keep(new THREE.CylinderGeometry(radius, radius, H, 48, 1, true, -arc / 2, arc))
+    const mat = keep(new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: THREE.BackSide }))
+    const every = 5
+    for (let i = 0; i < Math.floor(outerCount / every); i++) {
+      const letters = new THREE.Mesh(geo, mat)
+      letters.position.y = 3.3
+      letters.rotation.y = Math.PI / 2 + (2.5 + i * every) * slot
+      world.add(letters)
+    }
   }
 
   /* ───── 展品 ───── */
@@ -846,6 +854,8 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
   const box = keep(new THREE.BoxGeometry(1, 1, 1))
   const cyl = keep(new THREE.CylinderGeometry(1, 1, 1, 20))
   const artMeshes: THREE.Mesh[] = []
+  /** 可点击的范围：画面、画框和旁边的展签，都指向同一件展品 */
+  const hitTargets: THREE.Object3D[] = []
 
   type Target = THREE.Object3D
   const add = (target: Target, geo: THREE.BufferGeometry, mat: THREE.Material, sx: number, sy: number, sz: number, x: number, y: number, z: number) => {
@@ -1104,6 +1114,8 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
       0.014 + sign * (r - Math.sqrt(r * r - lx * lx)),
     )
     label.rotation.y = -sign * Math.asin(lx / r)
+    body.userData.art = label.userData.art = art
+    hitTargets.push(body, label)
     world.add(group)
     if (reflections) mirror.add(reflected)
   }
@@ -1126,11 +1138,12 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
   type Pose = { angle: number; radius: number; yaw: number; y: number; pitch: number }
   const corridorR = (ringR + innerR) / 2 + 0.5
   // 起点让第 1 件展品正好出现在右前方
-  const offset = () => 0.13 * (R / ringR) + slot + (portrait() ? 1.9 * slot : 0)
+  const offset = () => 0.13 * (R / ringR) + slot + (portrait() ? -0.1 * slot : 0)
+  // 镜头朝向挂展品的外墙：展品大，天花和地面少
   const walkPose = (angle: number): Pose => ({
     angle,
-    radius: corridorR + (portrait() ? -0.2 : 0),
-    yaw: portrait() ? -0.42 : -0.32,
+    radius: corridorR + (portrait() ? -1.6 : -0.9),
+    yaw: portrait() ? 0.5 : 0.22,
     y: 1.72,
     pitch: portrait() ? -0.05 : -0.06,
   })
@@ -1174,7 +1187,6 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
   let prior = performance.now()
   let raf = 0
   let disposed = false
-  let lastIndex = -1
   // 悬停：光晕亮起、展品微微前移（0 → 1 缓动）
   let hovered: THREE.Mesh | null = null
   const hoverT = new Map<THREE.Mesh, number>()
@@ -1216,16 +1228,6 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     needsRender = true
   }
 
-  function reportIndex() {
-    if (focused) return
-    const i = Math.round((offset() - pose.angle) / slot)
-    const index = (((i % outerCount) + outerCount) % outerCount) % n
-    if (index !== lastIndex) {
-      lastIndex = index
-      opts.onIndexChange?.(index)
-    }
-  }
-
   function paint() {
     const cos = Math.cos(pose.angle)
     const sin = Math.sin(pose.angle)
@@ -1236,7 +1238,6 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
       camera.position.z - Math.cos(pose.yaw) * cos + Math.sin(pose.yaw) * sin,
     )
     renderer.render(scene, camera)
-    reportIndex()
   }
 
   function select(art: THREE.Mesh) {
@@ -1254,7 +1255,6 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     // 回到正对这件作品的漫步位置
     const { angle } = art.userData as { angle: number }
     targetAngle = Math.round(nearestAngle(angle, pose.angle) / slot) * slot + offset()
-    lastIndex = -1
     opts.onFocusChange?.(null)
     opts.onHover?.(null)
     glide(walkPose(targetAngle), 1000, (t) => 1 - (1 - t) ** 3)
@@ -1294,7 +1294,9 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
       new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, 1 - ((clientY - rect.top) / rect.height) * 2),
       camera,
     )
-    return (caster.intersectObjects(artMeshes, false)[0]?.object as THREE.Mesh | undefined) ?? null
+    let object: THREE.Object3D | null = caster.intersectObjects(hitTargets, true)[0]?.object ?? null
+    while (object && !object.userData.art) object = object.parent
+    return (object?.userData.art as THREE.Mesh | undefined) ?? null
   }
 
   function animate(now: number) {
@@ -1333,7 +1335,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryContro
     const h = container.clientHeight
     if (!w || !h) return
     camera.aspect = w / h
-    camera.fov = camera.aspect < 1 ? 68 : 52
+    camera.fov = camera.aspect < 1 ? 56 : 46
     camera.updateProjectionMatrix()
     const pw = Math.max(1, Math.floor(w * glPixelRatio()))
     const ph = Math.max(1, Math.floor(h * glPixelRatio()))

@@ -17,7 +17,8 @@ const KIND: Record<string, FrameKind> = { works: 'work', 'case-sets': 'set', pro
 
 type Linked = { src: string | null; frame: FrameStyle; kind: FrameKind }
 
-/** 预览数据缓存（同一页面里多个字段共用） */
+/** 预览数据缓存（同一页面里多个字段共用）；几秒后作废，改完封面或边框再回来看到的才是新的 */
+const expire = (cache: Map<string, unknown>, key: string) => setTimeout(() => cache.delete(key), 5000)
 const mediaCache = new Map<string, Promise<string | null>>()
 const docCache = new Map<string, Promise<Linked | null>>()
 
@@ -77,6 +78,7 @@ function usePreview(path: string, imageField?: string, relationField?: string): 
             })
             .catch(() => null),
         )
+        expire(docCache, key)
       }
       job = docCache.get(key)!
     } else {
@@ -88,6 +90,7 @@ function usePreview(path: string, imageField?: string, relationField?: string): 
             .then((doc: MediaLike) => urlOf(doc))
             .catch(() => null),
         )
+        expire(mediaCache, id)
       }
       job = mediaCache.get(id)!.then((src) => ({ src, frame: 'black' as FrameStyle, kind: 'work' as FrameKind }))
     }

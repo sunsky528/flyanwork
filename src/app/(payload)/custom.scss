@@ -363,3 +363,6 @@ html[data-theme='dark'] .feiran-brand__name { color: var(--theme-text); }
   font-size: 11px;
   color: var(--theme-elevation-600);
 }
+
+/* 没有配置发信服务，「忘记密码」收不到邮件，先隐藏；忘记时由另一位管理员在「管理员」里改 */
+.login a[href$='/forgot'] { display: none; }

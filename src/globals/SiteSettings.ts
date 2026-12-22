@@ -30,21 +30,21 @@ export const SiteSettings: GlobalConfig = {
                   type: 'text',
                   label: '大标题',
                   defaultValue: '让产品成为故事的载体',
-                  admin: { width: '40%', description: '首页左下角，12 字以内为宜。' },
+                  admin: { width: '40%', description: '首页左下角的一行字，12 字以内为宜。' },
                 },
                 {
                   name: 'galleryKicker',
                   type: 'text',
                   label: '小标题',
                   defaultValue: '以文造物 · 为域赋新',
-                  admin: { width: '35%', description: '大标题上方，也写在展厅内墙上。' },
+                  admin: { width: '35%', description: '写在展厅墙上的标语。' },
                 },
                 {
                   name: 'galleryTitleEn',
                   type: 'text',
                   label: '英文小字',
                   defaultValue: 'The Gallery',
-                  admin: { width: '25%', description: '选填。' },
+                  admin: { hidden: true } /* 首页已不显示，保留数据 */,
                 },
               ],
             },
@@ -52,7 +52,7 @@ export const SiteSettings: GlobalConfig = {
               name: 'galleryIntro',
               type: 'textarea',
               label: '介绍',
-              admin: { rows: 2, description: '大标题下方的一段话，60 字以内为宜。' },
+              admin: { rows: 2, description: '大标题下方的一段小字，60 字以内为宜。' },
             },
             {
               name: 'galleryItems',
@@ -62,8 +62,12 @@ export const SiteSettings: GlobalConfig = {
               admin: {
                 initCollapsed: true,
                 description:
-                  '点「添加展品」从案例、案例集、商品、定制素材里挑选，拖动左侧把手调整顺序；展开一行可以单独换边框。8–20 件为宜；不填就自动挂最新的 12 个案例。隐藏了的内容会自动跳过。',
+                  '点「添加展品」从案例、案例集、商品、定制素材里挑选，拖动左侧把手调整顺序；展开一行可以单独换边框。8–20 件为宜；不填就自动挂最新的 12 个案例。隐藏或删除了的内容会自动跳过。',
                 components: { RowLabel: '/components/admin/GalleryRowLabel#GalleryRowLabel' },
+              },
+              hooks: {
+                // 展品本身被删除后，这一行会只剩空壳，导致整个站点设置存不了：读取时直接去掉
+                afterRead: [({ value }) => (Array.isArray(value) ? value.filter((row) => row?.item) : value)],
               },
               fields: [
                 {

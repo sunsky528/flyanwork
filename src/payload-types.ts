@@ -220,7 +220,7 @@ export interface Work {
   createdAt: string;
 }
 /**
- * 所有上传的图片都在这里。建议上传长边 2000 像素左右的 JPG/PNG/WebP。
+ * 所有上传的图片都在这里。建议上传长边 2000 像素左右的 JPG / PNG / WebP；苹果手机的 HEIC 照片请先转成 JPG。
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -943,23 +943,20 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface SiteSetting {
   id: number;
   /**
-   * 首页左下角，12 字以内为宜。
+   * 首页左下角的一行字，12 字以内为宜。
    */
   galleryTitle?: string | null;
   /**
-   * 大标题上方，也写在展厅内墙上。
+   * 写在展厅墙上的标语。
    */
   galleryKicker?: string | null;
-  /**
-   * 选填。
-   */
   galleryTitleEn?: string | null;
   /**
-   * 大标题下方的一段话，60 字以内为宜。
+   * 大标题下方的一段小字，60 字以内为宜。
    */
   galleryIntro?: string | null;
   /**
-   * 点「添加展品」从案例、案例集、商品、定制素材里挑选，拖动左侧把手调整顺序；展开一行可以单独换边框。8–20 件为宜；不填就自动挂最新的 12 个案例。隐藏了的内容会自动跳过。
+   * 点「添加展品」从案例、案例集、商品、定制素材里挑选，拖动左侧把手调整顺序；展开一行可以单独换边框。8–20 件为宜；不填就自动挂最新的 12 个案例。隐藏或删除了的内容会自动跳过。
    */
   galleryItems?:
     | {
